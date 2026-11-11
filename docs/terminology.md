@@ -5,17 +5,19 @@
 
 - Board
 - Square
+- Diagonal
 - Back Rank (Promotion Row)
+
 
 ## Pieces
 
 ### Players
-  - White
-  - Black
+- White
+- Black
 
 ### Piece Types
-  - Man
-  - King / Flying King
+- Man
+- King / Flying King
 
 
 ##  Movements

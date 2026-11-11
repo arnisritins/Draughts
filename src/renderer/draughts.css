@@ -1,0 +1,29 @@
+ .board {
+    display: grid;
+    width: min(90vw, 450px);
+    aspect-ratio: 1;
+    margin: 0 auto;
+    border: 2px solid #ddd;
+}
+
+.board.size-8 {
+    grid-template-columns: repeat(8, 1fr);
+}
+
+.board.size-10 {
+    grid-template-columns: repeat(10, 1fr);
+}
+
+.board .square {
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    aspect-ratio: 1;
+}
+
+.board .square.white {
+    background: #fff;
+}
+
+.board .square.black {
+    background: #eee;
+}
