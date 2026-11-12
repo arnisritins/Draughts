@@ -5,7 +5,7 @@ export class DraughtsGame {
 
     constructor(config) {
         this.rules = new Rules(config.rules);
-        this.board = new Board(this.rules.boardSize);
+        this.board = new Board(this.rules.boardSize, this.rules.initialRows);
     }
 
     getState() {

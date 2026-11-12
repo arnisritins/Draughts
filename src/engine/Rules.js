@@ -2,11 +2,13 @@ const RULE_SETS = {
 
     international: {
         boardSize: 10,
+        initialRows: 4,
         flyingKings: true,
     },
 
     russian: {
         boardSize: 8,
+        initialRows: 3,
         flyingKings: false,
     },
 

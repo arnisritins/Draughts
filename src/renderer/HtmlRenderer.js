@@ -2,6 +2,9 @@ export class HtmlRenderer {
 
     constructor(id) {
         this.element = document.getElementById(id);
+
+        // Register events
+        this.element.addEventListener('click', this.onSquareClicked);
     }
 
     createBoard(board) {
@@ -13,9 +16,9 @@ export class HtmlRenderer {
 
         this.element.appendChild(this.board);
 
-        for (let i = 0; i < size; i++) {
-            for (let j = 0; j < size; j++) {
-                const square = this.createSquare(board[i][j])
+        for (let row = 0; row < size; row++) {
+            for (let col = 0; col < size; col++) {
+                const square = this.createSquare(row, col, board[row][col])
                 this.board.appendChild(square);
             }
         }
@@ -23,17 +26,39 @@ export class HtmlRenderer {
         console.log('Rendered.');
     }
 
-    createSquare(type) {
+    createSquare(row, col, info) {
         const square = document.createElement('div');
         square.className = 'square';
 
-        if (type === -1) {
+        if (row % 2 === col % 2) {
             square.classList.add('white');
-        } else if (type === 0) {
+        } else { 
             square.classList.add('black');
         }
 
+        if (info) {
+            const piece = this.createPiece(info);
+            square.appendChild(piece);
+        }
+
         return square;
+    }
+
+    createPiece(info) {
+        const piece = document.createElement('span');
+        piece.classList.add('piece')
+
+        if (info.player === 'white') {
+            piece.classList.add('white');
+        } else if (info.player === 'black') {
+            piece.classList.add('black');
+        }
+
+        return piece;
+    }
+
+    onSquareClicked(e) {
+        console.log('Clicked:', e.target);
     }
 
     render(state) {
