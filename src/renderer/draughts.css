@@ -3,7 +3,7 @@
     width: min(90vw, 450px);
     aspect-ratio: 1;
     margin: 0 auto;
-    border: 2px solid #ccc;
+    border: 1px solid #000;
 }
 
 .board.size-8 {
@@ -29,6 +29,10 @@
 
 .board .square.black {
     background: #ddd;
+}
+
+.board .square.selected {
+    background-color: #ffdb7e;
 }
 
 .board .square .piece {

@@ -16,7 +16,6 @@ export class Board {
 
         for (let row = 0; row < this.size; row++) {
             for (let col = 0; col < this.size; col++) {
-
                 let piece = null;
 
                 if (row % 2 !== col % 2) {
@@ -27,7 +26,6 @@ export class Board {
                     }
 
                     this.squares[squareIndex] = piece;
-                    
                     squareIndex++;
                 }
             }
@@ -36,6 +34,14 @@ export class Board {
 
     getPiece(square) {
         return this.squares[square];
+    }
+
+    setPiece(index, piece) {
+        return this.squares[index] = piece;
+    }
+
+    remnovePiece(index) {
+        return this.squares[index] = null;
     }
 
     getSquares() {

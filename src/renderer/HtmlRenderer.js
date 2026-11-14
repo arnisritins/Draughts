@@ -1,45 +1,56 @@
 export class HtmlRenderer {
 
-    constructor(id) {
+    constructor(id, size) {
         this.element = document.getElementById(id);
+        this.size = size;
+        this.selectedSquareIndex = null;
 
-        // Register events
-        this.element.addEventListener('click', this.onSquareClicked);
+        // Bind 'this'
+        this.onSquareClicked = this.onSquareClicked.bind(this);
+
+        this.registerEvents();
     }
 
     render(state) {
-        this.createBoard(state.squares, state.size);
-    }
+        this.state = state;
 
-    createBoard(squares, size) {
-        this.board = document.createElement('div');
-        this.board.classList.add('board');
-        this.board.classList.add(`size-${size}`);
+        this.element.innerHTML = "";
 
-        this.element.appendChild(this.board);
+        const boardElement = this.createBoard();
+        this.element.appendChild(boardElement);
 
         let squareIndex = 1;
+        
+        const squares = this.state.board.squares;
 
-        for (let row = 0; row < size; row++) {
-            for (let col = 0; col < size; col++) {
-                let square;
+        for (let row = 0; row < this.size; row++) {
+            for (let col = 0; col < this.size; col++) {
+                let squareElement;
 
                 if (this.isPlayable(row, col)) {
-                    square = this.createSquare('black', squares[squareIndex]);
-                    square.dataset.square = squareIndex;
-
+                    squareElement = this.createSquare('black', squares[squareIndex]);
+                    squareElement.dataset.index = squareIndex;
                     squareIndex++;
                 } else { 
-                    square = this.createSquare('white');
+                    squareElement = this.createSquare('white');
                 }
                 
-                this.board.appendChild(square);
+                boardElement.appendChild(squareElement);
             }
         }
+
     }
 
-    isPlayable(row, col) {
-        return row % 2 !== col % 2;
+    registerEvents() {
+        this.element.addEventListener('click', this.onSquareClicked);
+    }
+
+    createBoard() {
+        const boardElement = document.createElement('div');
+        boardElement.classList.add('board');
+        boardElement.classList.add(`size-${this.size}`);
+
+        return boardElement;
     }
 
     createSquare(color, piece = null) {
@@ -58,7 +69,7 @@ export class HtmlRenderer {
 
     createPiece(piece) {
         const pieceElement = document.createElement('span');
-        pieceElement.classList.add('piece')
+        pieceElement.classList.add('piece');
 
         if (piece.player === 'white') {
             pieceElement.classList.add('white');
@@ -69,6 +80,10 @@ export class HtmlRenderer {
         return pieceElement;
     }
 
+    isPlayable(row, col) {
+        return row % 2 !== col % 2;
+    }
+
     onSquareClicked(e) {
         const squareElement = e.target.closest('.square.black');
 
@@ -76,7 +91,59 @@ export class HtmlRenderer {
             return;
         }
 
-        console.log(squareElement);
+        // TODO: allow selecting current player's pieces only
+
+        const squareIndex = this.getSquareIndex(squareElement);
+
+        if (this.selectedSquareIndex === null) {
+            if (this.hasPiece(squareIndex)) {
+                this.selectPiece(squareElement);
+            }
+
+            return;
+        }
+
+        // Clicked on already selected square
+        if (squareIndex === this.selectedSquareIndex) {
+            this.unselectPiece();
+            return;
+        }
+
+        // Clicked on other square with piece
+        if (this.hasPiece(squareIndex)) {
+            this.unselectPiece();
+            this.selectPiece(squareElement);
+            return;
+        }
+
+        //  Move attempt
+        this.onMoveRequested?.({
+            from: this.selectedSquareIndex,
+            to: squareIndex,
+        });
+
+        this.selectedSquareIndex = null;
+    }
+
+    unselectPiece() {
+        this.selectedSquareIndex = null;
+        
+        this.element.querySelectorAll('.square.selected').forEach(sq => {
+            sq.classList.remove('selected');
+        });
+    }
+
+    selectPiece(squareElement) {
+        this.selectedSquareIndex = this.getSquareIndex(squareElement);
+        squareElement.classList.add('selected');
+    }
+
+    hasPiece(squareIndex) {
+        return this.state.board.squares[squareIndex] !== null;
+    }
+
+    getSquareIndex(squareElement) {
+        return Number(squareElement.dataset.index);
     }
 
 }
