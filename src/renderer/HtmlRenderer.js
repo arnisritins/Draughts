@@ -7,62 +7,76 @@ export class HtmlRenderer {
         this.element.addEventListener('click', this.onSquareClicked);
     }
 
-    createBoard(board) {
-        const size = board.length;
+    render(state) {
+        this.createBoard(state.squares, state.size);
+    }
 
+    createBoard(squares, size) {
         this.board = document.createElement('div');
         this.board.classList.add('board');
         this.board.classList.add(`size-${size}`);
 
         this.element.appendChild(this.board);
 
+        let squareIndex = 1;
+
         for (let row = 0; row < size; row++) {
             for (let col = 0; col < size; col++) {
-                const square = this.createSquare(row, col, board[row][col])
+                let square;
+
+                if (this.isPlayable(row, col)) {
+                    square = this.createSquare('black', squares[squareIndex]);
+                    square.dataset.square = squareIndex;
+
+                    squareIndex++;
+                } else { 
+                    square = this.createSquare('white');
+                }
+                
                 this.board.appendChild(square);
             }
         }
-
-        console.log('Rendered.');
     }
 
-    createSquare(row, col, info) {
-        const square = document.createElement('div');
-        square.className = 'square';
-
-        if (row % 2 === col % 2) {
-            square.classList.add('white');
-        } else { 
-            square.classList.add('black');
-        }
-
-        if (info) {
-            const piece = this.createPiece(info);
-            square.appendChild(piece);
-        }
-
-        return square;
+    isPlayable(row, col) {
+        return row % 2 !== col % 2;
     }
 
-    createPiece(info) {
-        const piece = document.createElement('span');
-        piece.classList.add('piece')
+    createSquare(color, piece = null) {
+        const squareElement = document.createElement('div');
 
-        if (info.player === 'white') {
-            piece.classList.add('white');
-        } else if (info.player === 'black') {
-            piece.classList.add('black');
+        squareElement.classList.add('square');
+        squareElement.classList.add(color);
+
+        if (piece) {
+            const pieceElement = this.createPiece(piece);
+            squareElement.appendChild(pieceElement);
         }
 
-        return piece;
+        return squareElement;
+    }
+
+    createPiece(piece) {
+        const pieceElement = document.createElement('span');
+        pieceElement.classList.add('piece')
+
+        if (piece.player === 'white') {
+            pieceElement.classList.add('white');
+        } else if (piece.player === 'black') {
+            pieceElement.classList.add('black');
+        }
+
+        return pieceElement;
     }
 
     onSquareClicked(e) {
-        console.log('Clicked:', e.target);
-    }
+        const squareElement = e.target.closest('.square.black');
 
-    render(state) {
-        this.createBoard(state.board);
+        if (!squareElement) {
+            return;
+        }
+
+        console.log(squareElement);
     }
 
 }

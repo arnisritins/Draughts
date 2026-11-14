@@ -1,36 +1,44 @@
+import { Piece } from './Piece.js';
+
 export class Board {
 
     constructor(size, rows) {
-        this.squares = [];
+        this.size = size;
+        this.rows = rows;
+        
+        this.setup();
+    }
 
-        for (let row = 0; row < size; row++) {
-            this.squares[row] = [];
+    setup() {
+        this.squares = [null];
 
-            for (let col = 0; col < size; col++) {
-                let piece;
-                if (row % 2 === col % 2) {
-                    piece = null;
-                } else {
-                    if (row < rows) {
-                        piece = this.createPiece('black');
-                    } else if (row > (size - rows - 1)) {
-                        piece = this.createPiece('white');
+        let squareIndex = 1;
+
+        for (let row = 0; row < this.size; row++) {
+            for (let col = 0; col < this.size; col++) {
+
+                let piece = null;
+
+                if (row % 2 !== col % 2) {
+                    if (row < this.rows) {
+                        piece = new Piece('black');
+                    } else if (row > (this.size - this.rows - 1)) {
+                        piece = new Piece('white');
                     }
-                }
 
-                this.squares[row][col] = piece;
+                    this.squares[squareIndex] = piece;
+                    
+                    squareIndex++;
+                }
             }
         }
     }
-    
-    createPiece(player) {
-        return {
-            type: 'man',
-            player: player,
-        }
+
+    getPiece(square) {
+        return this.squares[square];
     }
 
-    getBoard() {
+    getSquares() {
         return this.squares;
     }
 

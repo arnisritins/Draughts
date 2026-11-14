@@ -10,7 +10,8 @@ export class DraughtsGame {
 
     getState() {
         return {
-            board: this.board.getBoard(),
+            size: this.rules.boardSize,
+            squares: this.board.getSquares(),
         };
     }
 
