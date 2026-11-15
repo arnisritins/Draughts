@@ -9,8 +9,10 @@ var renderer = new HtmlRenderer('draughts', game.rules.boardSize);
 renderer.render(game.getState());
 
 renderer.onMoveRequested = (move) => {
-    console.log('Move: ', move);
-
-    game.move(move);
-    renderer.render(game.getState());
+    try {
+        game.move(move.from, move.to);
+        renderer.render(game.getState());
+    } catch(err) {
+        console.log(`ERROR: ${err.message}`);
+    }
 };

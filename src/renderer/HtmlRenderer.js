@@ -21,16 +21,23 @@ export class HtmlRenderer {
 
         let squareIndex = 1;
         
-        const squares = this.state.board.squares;
+        const board = this.state.board;
 
         for (let row = 0; row < this.size; row++) {
             for (let col = 0; col < this.size; col++) {
                 let squareElement;
 
                 if (this.isPlayable(row, col)) {
-                    squareElement = this.createSquare('black', squares[squareIndex]);
+                    squareElement = this.createSquare('black', board[row][col]);
+                    
                     squareElement.dataset.index = squareIndex;
+                    squareElement.dataset.row = row;
+                    squareElement.dataset.col = col;
+
+                    this.addDebugInfo(squareElement, squareIndex, row, col);
+
                     squareIndex++;
+
                 } else { 
                     squareElement = this.createSquare('white');
                 }
@@ -39,6 +46,13 @@ export class HtmlRenderer {
             }
         }
 
+    }
+
+    addDebugInfo(squareElement, squareIndex, row, col) {
+        var el = document.createElement('span');
+        el.className = 'info'
+        el.innerText = `${squareIndex} (${row},${col})`;
+        squareElement.appendChild(el);
     }
 
     registerEvents() {
@@ -93,10 +107,11 @@ export class HtmlRenderer {
 
         // TODO: allow selecting current player's pieces only
 
-        const squareIndex = this.getSquareIndex(squareElement);
+        const meta = this.getSquareMetadata(squareElement);
+        const squareIndex = meta.index;
 
         if (this.selectedSquareIndex === null) {
-            if (this.hasPiece(squareIndex)) {
+            if (this.hasPiece(meta.row, meta.col)) {
                 this.selectPiece(squareElement);
             }
 
@@ -110,7 +125,7 @@ export class HtmlRenderer {
         }
 
         // Clicked on other square with piece
-        if (this.hasPiece(squareIndex)) {
+        if (this.hasPiece(meta.row, meta.col)) {
             this.unselectPiece();
             this.selectPiece(squareElement);
             return;
@@ -122,7 +137,7 @@ export class HtmlRenderer {
             to: squareIndex,
         });
 
-        this.selectedSquareIndex = null;
+        // this.selectedSquareIndex = null;
     }
 
     unselectPiece() {
@@ -138,12 +153,20 @@ export class HtmlRenderer {
         squareElement.classList.add('selected');
     }
 
-    hasPiece(squareIndex) {
-        return this.state.board.squares[squareIndex] !== null;
+    hasPiece(row, col) {
+        return this.state.board[row][col] !== null;
     }
 
     getSquareIndex(squareElement) {
         return Number(squareElement.dataset.index);
+    }
+
+    getSquareMetadata(squareElement) {
+        return {
+            index: Number(squareElement.dataset.index),
+            col: Number(squareElement.dataset.col),
+            row: Number(squareElement.dataset.row),
+        };
     }
 
 }

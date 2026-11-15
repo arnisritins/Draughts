@@ -10,41 +10,57 @@ export class Board {
     }
 
     setup() {
-        this.squares = [null];
+        this.squares = [];
+        this.indexToPosition = [];
 
-        let squareIndex = 1;
+        let index = 1;
 
         for (let row = 0; row < this.size; row++) {
+
+            this.squares[row] = [];
+
             for (let col = 0; col < this.size; col++) {
                 let piece = null;
 
-                if (row % 2 !== col % 2) {
+                if (this.isSquarePlayable(row, col)) {
+
                     if (row < this.rows) {
                         piece = new Piece('black');
                     } else if (row > (this.size - this.rows - 1)) {
                         piece = new Piece('white');
                     }
 
-                    this.squares[squareIndex] = piece;
-                    squareIndex++;
+                    this.indexToPosition[index] = { row, col };
+
+                    index++;
                 }
+                
+                this.squares[row][col] = piece;
             }
         }
     }
 
-    getPiece(square) {
-        return this.squares[square];
+    toPosition(index) {
+        return this.indexToPosition[index];
     }
 
-    setPiece(index, piece) {
-        return this.squares[index] = piece;
+    getPiece(position) {
+        return this.squares[position.row][position.col];
     }
 
-    remnovePiece(index) {
-        return this.squares[index] = null;
+    setPiece(position, piece) {
+        return this.squares[position.row][position.col] = piece;
     }
 
-    getSquares() {
+    removePiece(position) {
+        return this.squares[position.row][position.col] = null;
+    }
+
+    isSquarePlayable(row, col) {
+        return row % 2 !== col % 2;
+    }
+
+    getState() {
         return this.squares;
     }
 
