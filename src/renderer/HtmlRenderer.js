@@ -91,6 +91,10 @@ export class HtmlRenderer {
             pieceElement.classList.add('black');
         }
 
+        if (piece.type === 'king') {
+            pieceElement.classList.add('king');
+        }
+
         return pieceElement;
     }
 

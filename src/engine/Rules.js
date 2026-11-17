@@ -4,12 +4,16 @@ const RULE_SETS = {
         boardSize: 10,
         initialRows: 4,
         flyingKings: true,
+        backwardCapture: false,
+        mandatoryCapture: false,
     },
 
     russian: {
         boardSize: 8,
         initialRows: 3,
-        flyingKings: false,
+        flyingKings: true,
+        backwardCapture: true,
+        mandatoryCapture: true,
     },
 
 };
