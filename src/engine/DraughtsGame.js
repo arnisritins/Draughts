@@ -1,5 +1,5 @@
-import { Board } from './Board.js';
 import { Rules } from './Rules.js';
+import { Board } from './Board.js';
 import { Move } from './Move.js';
 
 export class DraughtsGame {
@@ -11,25 +11,30 @@ export class DraughtsGame {
         this.currentPlayer = null;
     }
 
-    move(fromIndex, toIndex) {
-        const from = this.board.getPosition(fromIndex);
-        const to = this.board.getPosition(toIndex);
-        
-        const move = new Move(from, to, this.board.getPiece(from));
+    move(from, to) {
+        const fromSquare = this.board.getSquareByIndex(from);
+        const toSquare = this.board.getSquareByIndex(to);
 
+        const move = new Move(fromSquare, toSquare);
+
+        console.log('MOVE:', JSON.parse(JSON.stringify(move)));
+        
         this.analyzeMove(move);
         this.validateMove(move);
         this.applyMove(move);
     }
 
     analyzeMove(move) {
-        const pathPieces = this.getPathPieces(move);
-        const ownPathPieces = pathPieces.filter(p => p.piece.player === move.piece.player);
+        const occupiedSquares = this.getOccupiedSquares(move);
 
-        move.isBlocked = ownPathPieces.length > 0 || pathPieces.length > 1;
+        const ownSquares = occupiedSquares.filter(
+            s => s.piece.player === move.piece.player
+        );
 
-        if (!move.isBlocked && pathPieces.length === 1) {
-            move.capturedPiece = pathPieces[0];
+        move.isBlocked = occupiedSquares.length > 1 || ownSquares.length > 0;
+
+        if (!move.isBlocked && occupiedSquares.length === 1) {
+            move.captureSquare = occupiedSquares[0];
         }
     }
 
@@ -54,7 +59,7 @@ export class DraughtsGame {
             throw Error('Move path is blocked');
         }
 
-        if (!move.capturedPiece) {
+        if (!move.captureSquare) {
             if (move.piece.isMan()) {
                 if (!this.isForwardMove(move)) {
                     throw Error('Men cannot move backward');
@@ -70,7 +75,7 @@ export class DraughtsGame {
             }
         }
 
-        if (move.capturedPiece && !this.rules.flyingKings && move.distance > 2 ) {
+        if (move.captureSquare && !this.rules.flyingKings && move.distance > 2 ) {
             throw Error('Long capture is not allowed for Kings');
         }
     }
@@ -79,26 +84,26 @@ export class DraughtsGame {
         this.board.setPiece(move.to, move.piece);
         this.board.removePiece(move.from);
 
-        if (move.capturedPiece) {
-            this.board.removePiece(move.capturedPiece);
+        if (move.captureSquare) {
+            this.board.removePiece(move.captureSquare);
         }
     }
 
-    getPathPieces(move) {
-        const pieces = [];
+    getOccupiedSquares(move) {
+        const squares = [];
 
         for (let i = 1; i < move.distance; i++) {
             const row = move.from.row + (i * move.direction.row);
             const col = move.from.col + (i * move.direction.col);
 
-            const piece = this.board.getPiece({ row, col });
+            const square = this.board.getSquare({ row, col });
             
-            if (piece) {
-                pieces.push({ row, col, piece });
+            if (square?.piece) {
+                squares.push(square);
             }
         }
 
-        return pieces;
+        return squares;
     }
 
     isForwardMove(move) {

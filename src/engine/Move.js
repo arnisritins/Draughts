@@ -1,9 +1,11 @@
 export class Move {
 
-    constructor(from, to, piece) {
+    constructor(from, to) {
+        this.notation = `${from.index} -> ${to.index}`;
+        
+        this.piece = from.piece;
         this.from = from;
         this.to = to;
-        this.piece = piece;
 
         this.delta = {
             row: to.row - from.row,
@@ -17,7 +19,9 @@ export class Move {
 
         this.distance = Math.abs(this.delta.row);
 
-        this.capturedPiece = undefined;
+
+        this.occupiedSquares = [];
+        this.captureSquare = undefined;
         this.isBlocked = undefined;
     }
 

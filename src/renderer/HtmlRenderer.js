@@ -13,31 +13,24 @@ export class HtmlRenderer {
 
     render(state) {
         this.state = state;
-
         this.element.innerHTML = "";
 
         const boardElement = this.createBoard();
         this.element.appendChild(boardElement);
-
-        let squareIndex = 1;
-        
-        const board = this.state.board;
 
         for (let row = 0; row < this.size; row++) {
             for (let col = 0; col < this.size; col++) {
                 let squareElement;
 
                 if (this.isPlayable(row, col)) {
-                    squareElement = this.createSquare('black', board[row][col]);
-                    
-                    squareElement.dataset.index = squareIndex;
+                    const square = this.state.board[row][col];
+
+                    squareElement = this.createSquare('black', square.piece);
+                    squareElement.dataset.index = square.index;
                     squareElement.dataset.row = row;
                     squareElement.dataset.col = col;
 
-                    this.addDebugInfo(squareElement, squareIndex, row, col);
-
-                    squareIndex++;
-
+                    this.addDebugInfo(squareElement, square.index, row, col);
                 } else { 
                     squareElement = this.createSquare('white');
                 }
@@ -45,7 +38,6 @@ export class HtmlRenderer {
                 boardElement.appendChild(squareElement);
             }
         }
-
     }
 
     addDebugInfo(squareElement, squareIndex, row, col) {
@@ -158,7 +150,8 @@ export class HtmlRenderer {
     }
 
     hasPiece(row, col) {
-        return this.state.board[row][col] !== null;
+        const square = this.state.board[row][col];
+        return square?.piece !== null;
     }
 
     getSquareIndex(squareElement) {

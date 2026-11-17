@@ -1,3 +1,4 @@
+import { Square } from './Square.js';
 import { Piece } from './Piece.js';
 
 export class Board {
@@ -11,7 +12,7 @@ export class Board {
 
     setup() {
         this.squares = [];
-        this.indexToPosition = [];
+        this.indexToSquare = [];
 
         let index = 1;
 
@@ -20,40 +21,54 @@ export class Board {
             this.squares[row] = [];
 
             for (let col = 0; col < this.size; col++) {
-                let piece = null;
 
-                if (this.isSquarePlayable(row, col)) {
-
-                    if (row < this.rows) {
-                        piece = new Piece('black');
-                    } else if (row > (this.size - this.rows - 1)) {
-                        piece = new Piece('white');
-                    }
-
-                    this.indexToPosition[index] = { row, col };
-
-                    index++;
+                if (!this.isSquarePlayable(row, col)) {
+                    this.squares[row][col] = null;
+                    continue;
                 }
                 
-                this.squares[row][col] = piece;
+                const square = new Square(row, col, index);
+
+                if (row < this.rows) {
+                    square.piece = new Piece('black');
+                } else if (row > (this.size - this.rows - 1)) {
+                    square.piece = new Piece('white');
+                }
+
+                this.squares[row][col] = square;
+                this.indexToSquare[index] = square;
+
+                index++;
             }
         }
     }
 
-    toPosition(index) {
-        return this.indexToPosition[index];
+    getSquareByIndex(index) {
+        return this.indexToSquare[index];
     }
 
-    getPiece(position) {
+    getSquare(position) {
         return this.squares[position.row][position.col];
     }
 
+    getPiece(position) {
+        return this.getSquare(position)?.piece;
+    }
+
     setPiece(position, piece) {
-        return this.squares[position.row][position.col] = piece;
+        const square = this.getSquare(position);
+
+        if (square) {
+            square.piece = piece;
+        }
     }
 
     removePiece(position) {
-        return this.squares[position.row][position.col] = null;
+        const square = this.getSquare(position);
+
+        if (square) {
+            square.piece = null;
+        }
     }
 
     isSquarePlayable(row, col) {
