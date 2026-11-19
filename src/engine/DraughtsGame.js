@@ -17,9 +17,9 @@ export class DraughtsGame {
 
         const move = new Move(fromSquare, toSquare);
 
-        console.log('MOVE:', JSON.parse(JSON.stringify(move)));
-        
         this.analyzeMove(move);
+        console.log('MOVE:', JSON.parse(JSON.stringify(move)));
+
         this.validateMove(move);
         this.applyMove(move);
     }
@@ -32,6 +32,10 @@ export class DraughtsGame {
         );
 
         move.isBlocked = occupiedSquares.length > 1 || ownSquares.length > 0;
+
+        move.isPromotion = move.piece.isWhite() 
+            ? move.to.row === 0
+            : move.to.row === this.board.size - 1
 
         if (!move.isBlocked && occupiedSquares.length === 1) {
             move.captureSquare = occupiedSquares[0];
@@ -86,6 +90,10 @@ export class DraughtsGame {
 
         if (move.captureSquare) {
             this.board.removePiece(move.captureSquare);
+        }
+
+        if (move.isPromotion) {
+            move.piece.promote();
         }
     }
 

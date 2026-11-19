@@ -59,3 +59,26 @@
 .board .square .piece.white {
     background-color: #fff;
 }
+
+.board .square .piece.king {
+    position: relative;
+}
+
+.board .square .piece.king::after {
+    content: "K";
+    font-family: sans-serif;
+    font-weight: bold;
+    font-size: 14px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.board .square .piece.white.king::after {
+    color: #777;
+}
+
+.board .square .piece.black.king::after {
+    color: #fff;
+}

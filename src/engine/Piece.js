@@ -21,4 +21,8 @@ export class Piece {
         return this.type === 'man';
     }
 
+    promote() {
+        this.type = 'king';
+    }
+
 }

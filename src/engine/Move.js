@@ -19,10 +19,10 @@ export class Move {
 
         this.distance = Math.abs(this.delta.row);
 
-
         this.occupiedSquares = [];
         this.captureSquare = undefined;
         this.isBlocked = undefined;
+        this.isPromotion = undefined;
     }
 
 }

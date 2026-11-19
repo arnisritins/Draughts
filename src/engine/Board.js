@@ -75,6 +75,10 @@ export class Board {
         return row % 2 !== col % 2;
     }
 
+    isInside(row, col) {
+        return row >= 0 && row < this.size && col >= 0 && col < this.size;
+    }
+
     getState() {
         return this.squares;
     }
