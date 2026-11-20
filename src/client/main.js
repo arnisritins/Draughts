@@ -1,7 +1,8 @@
 import { DraughtsGame } from '../engine/DraughtsGame.js';
 import { HtmlRenderer } from '../renderer/HtmlRenderer.js';
+import '../renderer/HtmlRenderer.css';
 
-var game = new DraughtsGame({ 
+var game = new DraughtsGame({
     rules: 'russian'
 });
 

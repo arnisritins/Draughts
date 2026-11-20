@@ -5,6 +5,7 @@
   "description": "Draughts game build with JavaScript",
   "license": "MIT",
   "scripts": {
+    "dev": "vite",
     "test": "vitest",
     "test:run": "vitest --run"
   },
