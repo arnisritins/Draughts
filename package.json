@@ -1,0 +1,15 @@
+{
+  "name": "draughts",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Draughts game build with JavaScript",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest",
+    "test:run": "vitest --run"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}
