@@ -2,13 +2,26 @@ import { Rules } from './Rules.js';
 import { Board } from './Board.js';
 import { Move } from './Move.js';
 
-export class DraughtsGame {
+export class Game {
 
     constructor(config) {
         this.rules = new Rules(config.rules);
         this.board = new Board(this.rules.boardSize, this.rules.initialRows);
 
         this.currentPlayer = null;
+    }
+
+    setupDefaultPosition() {
+        this.board.clear();
+        this.board.setup();
+    }
+
+    start(player) {
+        if (player !== 'white' && player !== 'black' ) {
+            throw new Error(`Invalid player: '${player}'`);
+        }
+
+        this.currentPlayer = player;
     }
 
     move(from, to) {
@@ -18,8 +31,6 @@ export class DraughtsGame {
         const move = new Move(fromSquare, toSquare);
 
         this.analyzeMove(move);
-        console.log('MOVE:', JSON.parse(JSON.stringify(move)));
-
         this.validateMove(move);
         this.applyMove(move);
     }
@@ -33,7 +44,7 @@ export class DraughtsGame {
 
         move.isBlocked = occupiedSquares.length > 1 || ownSquares.length > 0;
 
-        move.isPromotion = move.piece.isWhite() 
+        move.isPromotion = move.piece?.isWhite() 
             ? move.to.row === 0
             : move.to.row === this.board.size - 1
 
@@ -45,6 +56,10 @@ export class DraughtsGame {
     validateMove(move) {
         if (!move.piece) {
             throw Error('Piece is required for move');
+        }
+
+        if (move.piece.player !== this.currentPlayer) {
+            throw Error(`Wrong player turn: '${move.piece.player}'`);
         }
 
         if (this.board.getPiece(move.to)) {
@@ -95,6 +110,17 @@ export class DraughtsGame {
         if (move.isPromotion) {
             move.piece.promote();
         }
+
+        console.log('MOVE:', JSON.parse(JSON.stringify(move)));
+
+        // TODO: Later check for pending multi-capture
+        this.switchPlayer();
+    }
+
+    switchPlayer() {
+        this.currentPlayer = this.currentPlayer === 'white' 
+            ? 'black' 
+            : 'white';
     }
 
     getOccupiedSquares(move) {
