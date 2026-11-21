@@ -56,10 +56,10 @@ export class Board {
         }
     }
 
-    setupPosition(positions) {
+    setupPosition(position) {
         this.clear();
 
-        for (const pos of positions) {
+        for (const pos of position) {
             const square = this.indexToSquare[pos.index];
 
             if (!square) {

@@ -1,10 +1,10 @@
 import { Game } from '../src/engine/Game.js';
 import { GameError } from '../src/engine/errors/GameError.js';
-import { PieceType, Player } from '../src/engine/constants/game.js';
+import { PieceType, Player, RuleSet } from '../src/engine/constants/game.js';
 
 export function initGame(position) {
 
-    const game = new Game({ rules: 'russian' });
+    const game = new Game({ rules: RuleSet.RUSSIAN });
 
     if (position) {
         game.board.setupPosition(position);

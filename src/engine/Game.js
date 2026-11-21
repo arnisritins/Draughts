@@ -151,6 +151,7 @@ export class Game {
 
     getState() {
         return {
+            rules: this.rules.name,
             board: this.board.getState(),
             currentPlayer: this.currentPlayer,
             winner: null,
