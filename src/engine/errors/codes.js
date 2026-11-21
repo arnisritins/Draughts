@@ -7,4 +7,5 @@ export const ErrorCode = Object.freeze({
     BLOCKED_PATH: 'BLOCKED_PATH',
     LONG_DISTANCE: 'LONG_DISTANCE',
     LONG_CAPTURE: 'LONG_CAPTURE',
+    CAPTURE_BACKWARD: 'CAPTURE_BACKWARD',
 });

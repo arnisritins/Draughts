@@ -1,45 +1,89 @@
 import { Rules } from './Rules.js';
 import { Board } from './Board.js';
 import { Move } from './Move.js';
+import { MoveValidator } from './MoveValidator.js';
 import { Player } from './constants/game.js';
 import { GameError } from './errors/GameError.js';
 import { ErrorCode } from './errors/codes.js';
 
 export class Game {
 
+    #validator;
+    #currentPlayer;
+
+    /**
+     * Creates a new Draughts game instance.
+     * 
+     * @param {Object} config - Game configuration
+     */
     constructor(config) {
         this.rules = new Rules(config.rules);
         this.board = new Board(this.rules.boardSize, this.rules.initialRows);
-
-        this.currentPlayer = null;
+        
+        this.#validator = new MoveValidator(this.rules, this.board);
+        this.#currentPlayer = null;
     }
 
+    /**
+     * Sets up the board with default piece positions.
+     * 
+     * @returns {void}
+     */
     setup() {
         this.board.clear();
         this.board.setup();
     }
 
+    /**
+     * Starts a new game with the specified player going first.
+     * 
+     * @param {string} player
+     * @throws {GameError}
+     * @returns {void}
+     */
     start(player) {
         if (player !== Player.WHITE && player !== Player.BLACK) {
             throw new GameError(ErrorCode.WRONG_PLAYER);
         }
 
-        this.currentPlayer = player;
+        this.#currentPlayer = player;
     }
 
+    /**
+     * Performs a piece movement from one square to another.
+     * 
+     * @param {number} from
+     * @param {number} to
+     * @throws {GameError}
+     * @returns {void}
+     */
     move(from, to) {
         const fromSquare = this.board.getSquareByIndex(from);
         const toSquare = this.board.getSquareByIndex(to);
 
         const move = new Move(fromSquare, toSquare);
 
-        this.analyzeMove(move);
-        this.validateMove(move);
-        this.applyMove(move);
+        this.#analyzeMove(move);
+        this.#validateMove(move);
+        this.#applyMove(move);
     }
 
-    analyzeMove(move) {
-        const occupiedSquares = this.getOccupiedSquares(move);
+    /**
+     * Gets the current game state.
+     * 
+     * @returns {Object}
+     */
+    getState() {
+        return Object.freeze({
+            rules: this.rules.name,
+            board: this.board.getState(),
+            currentPlayer: this.#currentPlayer,
+            winner: null,
+        });
+    }
+
+    #analyzeMove(move) {
+        const occupiedSquares = this.#getOccupiedSquares(move);
 
         const ownSquares = occupiedSquares.filter(
             s => s.piece.player === move.piece.player
@@ -56,53 +100,15 @@ export class Game {
         }
     }
 
-    validateMove(move) {
-        if (!move.piece) {
-            throw new GameError(ErrorCode.NO_PIECE);
-        }
-
-        if (move.piece.player !== this.currentPlayer) {
+    #validateMove(move) {
+        if (move.piece?.player !== this.#currentPlayer) {
             throw new GameError(ErrorCode.WRONG_PLAYER);
         }
 
-        if (this.board.getPiece(move.to)) {
-            throw new GameError(ErrorCode.TARGET_OCCUPIED);
-        }
-
-        if (Math.abs(move.delta.row) !== Math.abs(move.delta.col)) {
-            throw new GameError(ErrorCode.INVALID_DIAGONAL);
-        }
-
-        if (!move.piece.isKing() && move.distance > 2) {
-            throw new GameError(ErrorCode.LONG_DISTANCE);
-        }
-
-        if (move.isBlocked) {
-            throw new GameError(ErrorCode.BLOCKED_PATH);
-        }
-
-        if (!move.captureSquare) {
-            if (move.piece.isMan()) {
-                if (!this.isForwardMove(move)) {
-                    throw new GameError(ErrorCode.MOVE_BACKWARD);
-                }
-
-                if (move.distance !== 1) {
-                    throw new GameError(ErrorCode.LONG_DISTANCE);
-                }
-            }
-
-            if (move.piece.isKing() && !this.rules.flyingKings && move.distance > 1) {
-                throw new GameError(ErrorCode.LONG_DISTANCE);
-            }
-        }
-
-        if (move.captureSquare && !this.rules.flyingKings && move.distance > 2 ) {
-            throw new GameError(ErrorCode.LONG_CAPTURE);
-        }
+        this.#validator.validate(move);
     }
 
-    applyMove(move) {
+    #applyMove(move) {
         // console.log('MOVE:', JSON.parse(JSON.stringify(move)));
 
         this.board.setPiece(move.to, move.piece);
@@ -117,16 +123,16 @@ export class Game {
         }
 
         // TODO: Later check for pending multi-capture
-        this.switchPlayer();
+        this.#switchPlayer();
     }
 
-    switchPlayer() {
-        this.currentPlayer = this.currentPlayer === Player.WHITE
+    #switchPlayer() {
+        this.#currentPlayer = this.#currentPlayer === Player.WHITE
             ? Player.BLACK
             : Player.WHITE;
     }
 
-    getOccupiedSquares(move) {
+    #getOccupiedSquares(move) {
         const squares = [];
 
         for (let i = 1; i < move.distance; i++) {
@@ -141,21 +147,6 @@ export class Game {
         }
 
         return squares;
-    }
-
-    isForwardMove(move) {
-        const forwardDirection = move.piece.isWhite() ? -1 : 1;
-
-        return move.direction.row === forwardDirection;
-    }
-
-    getState() {
-        return {
-            rules: this.rules.name,
-            board: this.board.getState(),
-            currentPlayer: this.currentPlayer,
-            winner: null,
-        };
     }
 
 }
