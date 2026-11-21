@@ -1,12 +1,12 @@
 import { Player, PieceType } from '../../src/engine/constants/game.js';
 import { ErrorCode } from '../../src/engine/errors/codes.js';
-import { initGame, man, expectError, expectPiece, expectEmpty } from '../helpers.js';
+import { startGame, man, expectError, expectPiece, expectEmpty } from '../helpers.js';
 
 describe('Man movement', () => {
 
     test('cannot move horizontally', () => {
 
-        const game = initGame([
+        const game = startGame([
             man(22, Player.WHITE),
         ]);
 
@@ -16,7 +16,7 @@ describe('Man movement', () => {
 
     test('cannot move vertically', () => {
 
-        const game = initGame([
+        const game = startGame([
             man(22, Player.WHITE),
         ]);
 
@@ -26,7 +26,7 @@ describe('Man movement', () => {
 
     test('cannot move backward', () => {
 
-        const game = initGame([
+        const game = startGame([
             man(22, Player.WHITE),
         ]);
 
@@ -36,7 +36,7 @@ describe('Man movement', () => {
 
     test('cannot move more than one square', () => {
 
-        const game = initGame([
+        const game = startGame([
             man(22, Player.WHITE),
         ]);
 
@@ -49,7 +49,7 @@ describe('Man movement', () => {
 
     test('cannot move onto occupied square', () => {
 
-        const game = initGame([
+        const game = startGame([
             man(22, Player.WHITE),
             man(17, Player.WHITE),
             man(18, Player.BLACK),
@@ -64,7 +64,7 @@ describe('Man movement', () => {
 
     test('cannot capture own piece', () => {
 
-        const game = initGame([
+        const game = startGame([
             man(22, Player.WHITE),
             man(18, Player.WHITE),
         ]);
@@ -75,7 +75,7 @@ describe('Man movement', () => {
 
     test('can move forward', () => {
 
-        const game = initGame([
+        const game = startGame([
             man(22, Player.WHITE),
         ]);
 
@@ -87,7 +87,7 @@ describe('Man movement', () => {
     
     test('can capture', () => {
 
-        const game = initGame([
+        const game = startGame([
             man(22, Player.WHITE),
             man(18, Player.BLACK),
         ]);

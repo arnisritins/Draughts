@@ -1,12 +1,12 @@
 import { Player, PieceType } from '../../src/engine/constants/game.js';
 import { ErrorCode } from '../../src/engine/errors/codes.js';
-import { initGame, king, expectError, expectPiece, expectEmpty } from '../helpers.js';
+import { startGame, king, expectPiece, expectEmpty, startGame } from '../helpers.js';
 
 describe('King movement', () => {
 
     test('can fly', () => {
 
-        const game = initGame([
+        const game = startGame([
             king(22, Player.WHITE),
         ]);
 

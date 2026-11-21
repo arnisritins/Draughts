@@ -70,6 +70,11 @@ export class Board {
         }
     }
 
+    hasPieces() {
+        return Object.values(this.indexToSquare)
+            .some(square => square.piece);
+    }
+
     clear() {
         for (const row of this.squares) {
             for (const square of row) {

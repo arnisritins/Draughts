@@ -2,17 +2,20 @@ import { Game } from '../src/engine/Game.js';
 import { GameError } from '../src/engine/errors/GameError.js';
 import { PieceType, Player, RuleSet } from '../src/engine/constants/game.js';
 
-export function initGame(position) {
-
-    const game = new Game({ rules: RuleSet.RUSSIAN });
+export function createGame(position, rules = RuleSet.RUSSIAN) {
+    const game = new Game({ rules });
 
     if (position) {
         game.board.setupPosition(position);
-    } else {
-        game.setup();
     }
 
-    game.start(Player.WHITE);
+    return game;
+}
+
+export function startGame(position, startingPlayer = Player.WHITE) {
+    const game = createGame(position);
+    
+    game.start(startingPlayer);
 
     return game;
 }

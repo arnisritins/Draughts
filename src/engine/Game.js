@@ -5,23 +5,29 @@ import { MoveValidator } from './MoveValidator.js';
 import { Player } from './constants/game.js';
 import { GameError } from './errors/GameError.js';
 import { ErrorCode } from './errors/codes.js';
+import { GameStatus } from './constants/game.js';
 
 export class Game {
 
     #validator;
+    #status;
     #currentPlayer;
+    #winnerPlayer;
 
     /**
      * Creates a new Draughts game instance.
      * 
-     * @param {Object} config - Game configuration
+     * @param {Object} config
      */
     constructor(config) {
         this.rules = new Rules(config.rules);
         this.board = new Board(this.rules.boardSize, this.rules.initialRows);
         
         this.#validator = new MoveValidator(this.rules, this.board);
+
+        this.#status = GameStatus.NEW;
         this.#currentPlayer = null;
+        this.#winnerPlayer = null;
     }
 
     /**
@@ -30,6 +36,10 @@ export class Game {
      * @returns {void}
      */
     setup() {
+        if (this.#status !== GameStatus.NEW) {
+            throw new GameError(ErrorCode.GAME_ALREADY_RUNNING);
+        }
+
         this.board.clear();
         this.board.setup();
     }
@@ -42,10 +52,19 @@ export class Game {
      * @returns {void}
      */
     start(player) {
-        if (player !== Player.WHITE && player !== Player.BLACK) {
-            throw new GameError(ErrorCode.WRONG_PLAYER);
+        if (this.#status !== GameStatus.NEW) {
+            throw new GameError(ErrorCode.GAME_ALREADY_RUNNING);
         }
 
+        if (!this.board.hasPieces()) {
+            throw new GameError(ErrorCode.EMPTY_BOARD);
+        }
+
+        if (player !== Player.WHITE && player !== Player.BLACK) {
+            throw new GameError(ErrorCode.INVALID_PLAYER);
+        }
+
+        this.#status = GameStatus.RUNNING;
         this.#currentPlayer = player;
     }
 
@@ -58,6 +77,10 @@ export class Game {
      * @returns {void}
      */
     move(from, to) {
+        if (this.#status !== GameStatus.RUNNING) {
+            throw new GameError(ErrorCode.GAME_NOT_RUNNING);
+        }
+
         const fromSquare = this.board.getSquareByIndex(from);
         const toSquare = this.board.getSquareByIndex(to);
 
@@ -69,6 +92,19 @@ export class Game {
     }
 
     /**
+     * Resets the game to initial state.
+     * 
+     * @returns {void}
+     */
+    reset() {
+        this.#status = GameStatus.NEW;
+        this.#currentPlayer = null;
+        this.#winnerPlayer = null;
+        this.board.clear();
+        this.board.setup();
+    }
+
+    /**
      * Gets the current game state.
      * 
      * @returns {Object}
@@ -77,8 +113,9 @@ export class Game {
         return Object.freeze({
             rules: this.rules.name,
             board: this.board.getState(),
+            status: this.#status,
             currentPlayer: this.#currentPlayer,
-            winner: null,
+            winner: this.#winnerPlayer,              
         });
     }
 
@@ -122,7 +159,9 @@ export class Game {
             move.piece.promote();
         }
 
+        // TODO: check for game end
         // TODO: Later check for pending multi-capture
+        
         this.#switchPlayer();
     }
 
