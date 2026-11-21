@@ -1,27 +1,9 @@
-const RULE_SETS = {
-
-    international: {
-        boardSize: 10,
-        initialRows: 4,
-        flyingKings: true,
-        backwardCapture: false,
-        mandatoryCapture: false,
-    },
-
-    russian: {
-        boardSize: 8,
-        initialRows: 3,
-        flyingKings: true,
-        backwardCapture: true,
-        mandatoryCapture: true,
-    },
-
-};
+import { RuleSets } from "./constants/ruleSets";
 
 export class Rules {
 
     constructor(name) {
-        const rules = RULE_SETS[name];
+        const rules = RuleSets[name];
 
         if (!rules) {
             throw new Error(`Invalid rules name: '${name}'`);

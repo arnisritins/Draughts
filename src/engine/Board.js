@@ -1,5 +1,6 @@
 import { Square } from './Square.js';
 import { Piece } from './Piece.js';
+import { Player } from './constants/game.js';
 
 export class Board {
 
@@ -47,9 +48,9 @@ export class Board {
                 const square = this.squares[row][col];
 
                 if (row < this.rows) {
-                    square.piece = new Piece('black');
+                    square.piece = new Piece(Player.BLACK);
                 } else if (row > (this.size - this.rows - 1)) {
-                    square.piece = new Piece('white');
+                    square.piece = new Piece(Player.WHITE);
                 }
             }
         }
@@ -58,15 +59,14 @@ export class Board {
     setupPosition(positions) {
         this.clear();
 
-        for (const position of positions) {
-            const square = this.indexToSquare[position.index];
-            
+        for (const pos of positions) {
+            const square = this.indexToSquare[pos.index];
+
             if (!square) {
-                throw new Error(`Invalid square index: ${position.index}`);
+                throw new Error(`Invalid square index: ${pos.index}`);
             }
 
-            square.piece = new Piece(position.player);
-            square.piece.type = position.type;
+            square.piece = new Piece(pos.player, pos.type);
         }
     }
 

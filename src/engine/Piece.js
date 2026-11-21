@@ -1,28 +1,30 @@
+import { Player, PieceType } from './constants/game.js';
+
 export class Piece {
 
-    constructor(player) {
-        this.type = 'man';
+    constructor(player, type = PieceType.MAN) {
+        this.type = type;
         this.player = player;
     }
 
     isWhite() {
-        return this.player === 'white';
+        return this.player === Player.WHITE;
     }
 
     isBlack() {
-        return this.player === 'black';
+        return this.player === Player.BLACK;
     }
 
     isKing() {
-        return this.type === 'king';
+        return this.type === PieceType.KING;
     }
 
     isMan() {
-        return this.type === 'man';
+        return this.type === PieceType.MAN;
     }
 
     promote() {
-        this.type = 'king';
+        this.type = PieceType.KING;
     }
 
 }

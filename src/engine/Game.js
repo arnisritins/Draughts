@@ -1,6 +1,7 @@
 import { Rules } from './Rules.js';
 import { Board } from './Board.js';
 import { Move } from './Move.js';
+import { Player } from './constants/game.js';
 
 export class Game {
 
@@ -17,7 +18,7 @@ export class Game {
     }
 
     start(player) {
-        if (player !== 'white' && player !== 'black' ) {
+        if (player !== Player.WHITE && player !== Player.BLACK) {
             throw new Error(`Invalid player: '${player}'`);
         }
 
@@ -100,6 +101,8 @@ export class Game {
     }
 
     applyMove(move) {
+        console.log('MOVE:', JSON.parse(JSON.stringify(move)));
+
         this.board.setPiece(move.to, move.piece);
         this.board.removePiece(move.from);
 
@@ -111,16 +114,14 @@ export class Game {
             move.piece.promote();
         }
 
-        console.log('MOVE:', JSON.parse(JSON.stringify(move)));
-
         // TODO: Later check for pending multi-capture
         this.switchPlayer();
     }
 
     switchPlayer() {
-        this.currentPlayer = this.currentPlayer === 'white' 
-            ? 'black' 
-            : 'white';
+        this.currentPlayer = this.currentPlayer === Player.WHITE
+            ? Player.BLACK
+            : Player.WHITE;
     }
 
     getOccupiedSquares(move) {
