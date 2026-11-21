@@ -9,7 +9,7 @@ var game = new Game({
 var renderer = new HtmlRenderer('draughts', game.rules.boardSize);
 renderer.onMoveRequested = requestMove;
 
-game.setupDefaultPosition();
+game.setup();
 game.start('white');
 
 render();

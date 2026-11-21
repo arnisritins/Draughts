@@ -2,6 +2,8 @@ import { Rules } from './Rules.js';
 import { Board } from './Board.js';
 import { Move } from './Move.js';
 import { Player } from './constants/game.js';
+import { GameError } from './errors/GameError.js';
+import { ErrorCode } from './errors/codes.js';
 
 export class Game {
 
@@ -12,14 +14,14 @@ export class Game {
         this.currentPlayer = null;
     }
 
-    setupDefaultPosition() {
+    setup() {
         this.board.clear();
         this.board.setup();
     }
 
     start(player) {
         if (player !== Player.WHITE && player !== Player.BLACK) {
-            throw new Error(`Invalid player: '${player}'`);
+            throw new GameError(ErrorCode.WRONG_PLAYER);
         }
 
         this.currentPlayer = player;
@@ -56,52 +58,52 @@ export class Game {
 
     validateMove(move) {
         if (!move.piece) {
-            throw Error('Piece is required for move');
+            throw new GameError(ErrorCode.NO_PIECE);
         }
 
         if (move.piece.player !== this.currentPlayer) {
-            throw Error(`Wrong player turn: '${move.piece.player}'`);
+            throw new GameError(ErrorCode.WRONG_PLAYER);
         }
 
         if (this.board.getPiece(move.to)) {
-            throw Error('Target square is already occupied by piece');
+            throw new GameError(ErrorCode.TARGET_OCCUPIED);
         }
 
         if (Math.abs(move.delta.row) !== Math.abs(move.delta.col)) {
-            throw Error('Move must be diagonal');
+            throw new GameError(ErrorCode.INVALID_DIAGONAL);
         }
 
         if (!move.piece.isKing() && move.distance > 2) {
-            throw Error('Long distances are not allowed for Men');
+            throw new GameError(ErrorCode.LONG_DISTANCE);
         }
 
         if (move.isBlocked) {
-            throw Error('Move path is blocked');
+            throw new GameError(ErrorCode.BLOCKED_PATH);
         }
 
         if (!move.captureSquare) {
             if (move.piece.isMan()) {
                 if (!this.isForwardMove(move)) {
-                    throw Error('Men cannot move backward');
+                    throw new GameError(ErrorCode.MOVE_BACKWARD);
                 }
 
                 if (move.distance !== 1) {
-                    throw Error('Men must move exactly one square');
+                    throw new GameError(ErrorCode.LONG_DISTANCE);
                 }
             }
 
             if (move.piece.isKing() && !this.rules.flyingKings && move.distance > 1) {
-                throw Error('Long distances are not allowed for Kings');
+                throw new GameError(ErrorCode.LONG_DISTANCE);
             }
         }
 
         if (move.captureSquare && !this.rules.flyingKings && move.distance > 2 ) {
-            throw Error('Long capture is not allowed for Kings');
+            throw new GameError(ErrorCode.LONG_CAPTURE);
         }
     }
 
     applyMove(move) {
-        console.log('MOVE:', JSON.parse(JSON.stringify(move)));
+        // console.log('MOVE:', JSON.parse(JSON.stringify(move)));
 
         this.board.setPiece(move.to, move.piece);
         this.board.removePiece(move.from);
