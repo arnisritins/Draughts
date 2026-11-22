@@ -95,6 +95,10 @@ export class HtmlRenderer {
     }
 
     onSquareClicked(e) {
+        if (this.state.status === 'finished') {
+            return;
+        }
+
         const squareElement = e.target.closest('.square.black');
 
         if (!squareElement) {
