@@ -12,7 +12,7 @@ export class Game {
     #validator;
     #status;
     #currentPlayer;
-    #winnerPlayer;
+    #winner;
 
     /**
      * Creates a new Draughts game instance.
@@ -27,7 +27,7 @@ export class Game {
 
         this.#status = GameStatus.NEW;
         this.#currentPlayer = null;
-        this.#winnerPlayer = null;
+        this.#winner = null;
     }
 
     /**
@@ -99,7 +99,7 @@ export class Game {
     reset() {
         this.#status = GameStatus.NEW;
         this.#currentPlayer = null;
-        this.#winnerPlayer = null;
+        this.#winner = null;
         this.board.clear();
         this.board.setup();
     }
@@ -115,7 +115,7 @@ export class Game {
             board: this.board.getState(),
             status: this.#status,
             currentPlayer: this.#currentPlayer,
-            winner: this.#winnerPlayer,              
+            winner: this.#winner,              
         });
     }
 
@@ -159,16 +159,46 @@ export class Game {
             move.piece.promote();
         }
 
-        // TODO: check for game end
-        // TODO: Later check for pending multi-capture
-        
-        this.#switchPlayer();
+        this.#checkGameEnd();
+
+        if (!this.#isFinished()) {
+            // TODO: Later check for pending multi-capture
+
+            this.#switchPlayer();
+        }
+    }
+
+    #checkGameEnd() {
+        const opponent = this.#getOpponent();
+
+        // Check if opponent has any pieces
+        if (!this.board.hasPlayerPieces(opponent)) {
+
+            this.#finishGame(this.#currentPlayer);
+            return;
+        }
+
+        // Check if opponent has any legal moves
+        // ...
     }
 
     #switchPlayer() {
-        this.#currentPlayer = this.#currentPlayer === Player.WHITE
+        this.#currentPlayer = this.#getOpponent();
+    }
+
+    #getOpponent() {
+        return this.#currentPlayer === Player.WHITE
             ? Player.BLACK
             : Player.WHITE;
+    }
+
+    #isFinished() {
+        return this.#status === GameStatus.FINISHED;
+    }
+
+    #finishGame(winner) {
+        this.#status = GameStatus.FINISHED;
+        this.#winner = winner;
     }
 
     #getOccupiedSquares(move) {

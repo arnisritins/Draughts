@@ -75,13 +75,14 @@ export class Board {
             .some(square => square.piece);
     }
 
+    hasPlayerPieces(player) {
+        return Object.values(this.indexToSquare)
+            .some(square => square.piece?.player === player);
+    }
+
     clear() {
-        for (const row of this.squares) {
-            for (const square of row) {
-                if (square) {
-                    square.piece = null;
-                }
-            }
+        for (const square of Object.values(this.indexToSquare)) {
+            square.piece = null;
         }
     }
 
