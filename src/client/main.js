@@ -3,30 +3,38 @@ import { HtmlRenderer } from '../renderer/HtmlRenderer.js';
 import '../renderer/HtmlRenderer.css';
 
 var game = new Game({
-    rules: 'russian'
+    rules: 'russian',
 });
 
 var renderer = new HtmlRenderer('draughts', game.rules.boardSize);
-renderer.onMoveRequested = requestMove;
 
 game.setup();
 game.start('white');
 
+renderer.onMoveRequested = requestMove;
+
+document.querySelector('.game-reset').addEventListener('click', () => {
+    game.reset();
+    game.start('white');
+    render();
+});
+
+document.querySelector('.game-state').addEventListener('click', () => {
+    console.log(game.getState());
+});
+
 render();
+
 
 function requestMove(move) {
     try {
         game.move(move.from, move.to);
         render();
-        
     } catch(err) {
         console.log(`ERROR: ${err.message}`);
     }
 }
 
 function render() {
-    const state = game.getState();
-    renderer.render(state);
-
-    console.log(`STATE:`, state);
+    renderer.render(game.getState());
 }

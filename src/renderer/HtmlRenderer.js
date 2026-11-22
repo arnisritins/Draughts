@@ -101,7 +101,11 @@ export class HtmlRenderer {
             return;
         }
 
-        // TODO: allow selecting current player's pieces only
+        const piece = squareElement.querySelector(`.piece`);
+
+        if (piece && !piece.classList.contains(this.state.currentPlayer)) {
+            return;
+        }
 
         const meta = this.getSquareMetadata(squareElement);
         const squareIndex = meta.index;
