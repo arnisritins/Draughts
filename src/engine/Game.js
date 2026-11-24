@@ -119,6 +119,33 @@ export class Game {
         });
     }
 
+    getMovesForPiece(square) {
+        const moves = [];
+        const piece = square.piece;
+
+        if (!piece) {
+            return moves;
+        }
+
+        const directions = this.#getAllDirections();
+
+        if (piece.isMan()) {
+            // Man
+            for (const [rowDir, colDir] of directions) {
+                moves.push(...this.#walkDiagonal(square, rowDir, colDir, 1));
+            }
+        } else {
+            // King
+            const maxDist = this.rules.flyingKings ? this.board.size : 1;
+
+            for (const [rowDir, colDir] of directions) {
+                moves.push(...this.#walkDiagonal(square, rowDir, colDir, maxDist));
+            }
+        }
+
+        return moves;
+    }
+
     #analyzeMove(move) {
         const occupiedSquares = this.#getOccupiedSquares(move);
 
@@ -178,8 +205,7 @@ export class Game {
             return;
         }
 
-        // Check if opponent has any legal moves
-        // ...
+        // TODO: Check if opponent has any legal moves
     }
 
     #switchPlayer() {
@@ -199,6 +225,84 @@ export class Game {
     #finishGame(winner) {
         this.#status = GameStatus.FINISHED;
         this.#winner = winner;
+    }
+
+    #getAllDirections() {
+        return [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+    }
+
+    #walkDiagonal(square, rowDir, colDir, maxDistance = 1) {
+        const piece = square.piece;
+
+        const isForward = piece.isWhite() 
+            ? rowDir === -1 
+            : rowDir === 1;
+
+        let captures = [];
+        let simpleMoves = [];
+
+        for (let dist = 1; dist <= maxDistance; dist++) {
+            let row = square.row + (rowDir * dist);
+            let col = square.col + (colDir * dist);
+
+            if (!this.board.isInside(row, col)) {
+                break;
+            }
+
+            const target = this.board.getSquare({ row, col });
+            
+            // Own piece, path blocked
+            if (target.piece?.player === piece.player) {
+                break;
+            }
+
+            // Opponent piece
+            if (target.piece && target.piece.player !== piece.player) {
+
+                // Backward capture not allowed by rules
+                if (piece.isMan() && !this.rules.backwardCapture && !isForward) {
+                    break;
+                }
+
+                const landRow = row + rowDir;
+                const landCol = col + colDir;
+
+                if (this.board.isInside(landRow, landCol)) {
+                    const landing = this.board
+                        .getSquare({ row: landRow, col: landCol });
+                    
+                    if (landing.piece) {
+                        break;
+                    }
+
+                    // Register first landing square
+                    captures.push({
+                        from: square, 
+                        to: landing, 
+                        isCapture: true,
+                    });
+                }
+            }
+
+            // First simple move already registered
+            if (simpleMoves.length) {
+                break;
+            }
+
+            if (piece.isKing() || isForward) {
+                simpleMoves.push({ 
+                    from: square, 
+                    to: target, 
+                    isCapture: false,
+                });
+            }
+        }
+
+        if (this.rules.mandatoryCapture && captures.length) {
+            return captures;
+        }
+
+        return [...captures, ...simpleMoves];
     }
 
     #getOccupiedSquares(move) {
