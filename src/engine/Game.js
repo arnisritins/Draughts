@@ -119,33 +119,6 @@ export class Game {
         });
     }
 
-    getMovesForPiece(square) {
-        const moves = [];
-        const piece = square.piece;
-
-        if (!piece) {
-            return moves;
-        }
-
-        const directions = this.#getAllDirections();
-
-        if (piece.isMan()) {
-            // Man
-            for (const [rowDir, colDir] of directions) {
-                moves.push(...this.#walkDiagonal(square, rowDir, colDir, 1));
-            }
-        } else {
-            // King
-            const maxDist = this.rules.flyingKings ? this.board.size : 1;
-
-            for (const [rowDir, colDir] of directions) {
-                moves.push(...this.#walkDiagonal(square, rowDir, colDir, maxDist));
-            }
-        }
-
-        return moves;
-    }
-
     #analyzeMove(move) {
         const occupiedSquares = this.#getOccupiedSquares(move);
 
@@ -189,6 +162,7 @@ export class Game {
         this.#checkGameEnd();
 
         if (!this.#isFinished()) {
+
             // TODO: Later check for pending multi-capture
 
             this.#switchPlayer();
@@ -198,14 +172,13 @@ export class Game {
     #checkGameEnd() {
         const opponent = this.#getOpponent();
 
-        // Check if opponent has any pieces
-        if (!this.board.hasPlayerPieces(opponent)) {
+        // TODO: optimizie to stop looking when the first move is found
+        const legalMoves = this.getAllLegalMoves(opponent);
 
+        // Check if opponent has no legal moves left
+        if (!legalMoves.length) {
             this.#finishGame(this.#currentPlayer);
-            return;
         }
-
-        // TODO: Check if opponent has any legal moves
     }
 
     #switchPlayer() {
@@ -227,8 +200,55 @@ export class Game {
         this.#winner = winner;
     }
 
+    #getOccupiedSquares(move) {
+        const squares = [];
+
+        for (let i = 1; i < move.distance; i++) {
+            const row = move.from.row + (i * move.direction.row);
+            const col = move.from.col + (i * move.direction.col);
+
+            const square = this.board.getSquare({ row, col });
+            
+            if (square?.piece) {
+                squares.push(square);
+            }
+        }
+
+        return squares;
+    }
+
     #getAllDirections() {
         return [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+    }
+
+    getAllLegalMoves(player) {
+        const moves = [];
+        
+        for (let square of Object.values(this.board.indexToSquare)) {
+            if (square.piece?.player === player) {
+                moves.push(...this.getMovesForPiece(square));
+            }
+        }
+        
+        return moves;
+    }
+
+    getMovesForPiece(square) {
+        const moves = [];
+        const piece = square.piece;
+
+        if (!piece) {
+            return moves;
+        }
+
+        const directions = this.#getAllDirections();
+        const maxDist = piece.isKing() && this.rules.flyingKings ? this.board.size : 1;
+
+        for (const [rowDir, colDir] of directions) {
+            moves.push(...this.#walkDiagonal(square, rowDir, colDir, maxDist));
+        }
+
+        return moves;
     }
 
     #walkDiagonal(square, rowDir, colDir, maxDistance = 1) {
@@ -250,7 +270,7 @@ export class Game {
             }
 
             const target = this.board.getSquare({ row, col });
-            
+
             // Own piece, path blocked
             if (target.piece?.player === piece.player) {
                 break;
@@ -289,7 +309,7 @@ export class Game {
                 break;
             }
 
-            if (piece.isKing() || isForward) {
+            if ((piece.isKing() || isForward) && !target.piece) {
                 simpleMoves.push({ 
                     from: square, 
                     to: target, 
@@ -303,23 +323,6 @@ export class Game {
         }
 
         return [...captures, ...simpleMoves];
-    }
-
-    #getOccupiedSquares(move) {
-        const squares = [];
-
-        for (let i = 1; i < move.distance; i++) {
-            const row = move.from.row + (i * move.direction.row);
-            const col = move.from.col + (i * move.direction.col);
-
-            const square = this.board.getSquare({ row, col });
-            
-            if (square?.piece) {
-                squares.push(square);
-            }
-        }
-
-        return squares;
     }
 
 }
