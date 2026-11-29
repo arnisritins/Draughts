@@ -25,4 +25,8 @@ export class Move {
         this.isPromotion = undefined;
     }
 
+    isCapture() {
+        return Boolean(this.captureSquare);
+    }
+
 }

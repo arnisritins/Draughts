@@ -16,4 +16,5 @@ export const ErrorCode = Object.freeze({
 
     LONG_CAPTURE: 'LONG_CAPTURE',
     CAPTURE_BACKWARD: 'CAPTURE_BACKWARD',
+    MUST_CAPTURE: 'MUST_CAPTURE',
 });
