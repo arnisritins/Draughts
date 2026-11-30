@@ -5,6 +5,20 @@ export class MoveGenerator {
         this.board = board;
     }
 
+    hasAnyCaptureForSquare(square) {
+        const maxDistance = this.#getMaxDistance(square);
+
+        for (const [rowDir, colDir] of this.#getAllDirections()) {
+            const moves = this.#walkDiagonal(square, rowDir, colDir, maxDistance);
+
+            if (moves.some(move => move.isCapture)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     hasAnyCapture(player) {
         return this.#hasAnyMatchingMove(player, move => move.isCapture);
     }

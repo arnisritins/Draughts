@@ -9,12 +9,13 @@ import { ErrorCode } from './errors/codes.js';
 
 export class Game {
 
-    #validator;
-    #moveGenerator;
-
     #status;
     #currentPlayer;
     #winner;
+    #pendingCapture;
+
+    #validator;
+    #moveGenerator;
 
     /**
      * Creates a new Draughts game instance.
@@ -31,6 +32,7 @@ export class Game {
         this.#status = GameStatus.NEW;
         this.#currentPlayer = null;
         this.#winner = null;
+        this.#pendingCapture = null;
     }
 
     /**
@@ -92,6 +94,12 @@ export class Game {
         this.#analyzeMove(move);
         this.#validateMove(move);
 
+        if (this.#pendingCapture) {
+            if (this.#pendingCapture.index !== move.from.index) {
+                throw new GameError(ErrorCode.CAPTURE_NOT_COMPLETED);
+            }
+        }
+
         if (this.#isMandatoryCaptureRequired() && !move.isCapture()) {
             throw new GameError(ErrorCode.MUST_CAPTURE);
         }
@@ -108,6 +116,8 @@ export class Game {
         this.#status = GameStatus.NEW;
         this.#currentPlayer = null;
         this.#winner = null;
+        this.#pendingCapture = null;
+
         this.board.clear();
         this.board.setup();
     }
@@ -123,7 +133,8 @@ export class Game {
             board: this.board.getState(),
             status: this.#status,
             currentPlayer: this.#currentPlayer,
-            winner: this.#winner,              
+            winner: this.#winner,     
+            pendingCapture: this.#pendingCapture?.index,         
         });
     }
 
@@ -159,7 +170,7 @@ export class Game {
         this.board.setPiece(move.to, move.piece);
         this.board.removePiece(move.from);
 
-        if (move.captureSquare) {
+        if (move.isCapture()) {
             this.board.removePiece(move.captureSquare);
         }
 
@@ -170,11 +181,17 @@ export class Game {
         this.#checkGameEnd();
 
         if (!this.#isFinished()) {
-
-            // TODO: Later check for pending multi-capture
+            // Check if multi-capture is not completed
+            if (this.rules.continueCapture && move.isCapture() && this.#moveGenerator.hasAnyCaptureForSquare(move.to)) {
+                this.#pendingCapture = move.to;
+                return;
+            }
 
             this.#switchPlayer();
         }
+
+        // Complete capture
+        this.#pendingCapture = null;
     }
 
     #checkGameEnd() {

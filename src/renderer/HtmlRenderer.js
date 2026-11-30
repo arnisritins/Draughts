@@ -26,6 +26,7 @@ export class HtmlRenderer {
                     const square = this.state.board[row][col];
 
                     squareElement = this.createSquare('black', square.piece);
+                    squareElement.id = square.index;
                     squareElement.dataset.index = square.index;
                     squareElement.dataset.row = row;
                     squareElement.dataset.col = col;
@@ -37,6 +38,10 @@ export class HtmlRenderer {
                 
                 boardElement.appendChild(squareElement);
             }
+        }
+
+        if (this.state.pendingCapture) {
+            this.selectPieceByIndex(this.state.pendingCapture);
         }
     }
 
@@ -124,12 +129,24 @@ export class HtmlRenderer {
 
         // Clicked on already selected square
         if (squareIndex === this.selectedSquareIndex) {
+
+            // Capture is not completed
+            if (this.state.pendingCapture) {
+                return;
+            }
+
             this.unselectPiece();
             return;
         }
 
         // Clicked on other square with piece
         if (this.hasPiece(meta.row, meta.col)) {
+
+            // Capture is not completed
+            if (this.state.pendingCapture) {
+                return;
+            }
+
             this.unselectPiece();
             this.selectPiece(squareElement);
             return;
@@ -152,9 +169,17 @@ export class HtmlRenderer {
         });
     }
 
+    selectPieceByIndex(index) {
+        const squareElement = document.getElementById(index);
+        this.selectedSquareIndex = this.getSquareIndex(squareElement);
+        squareElement.classList.add('selected');
+    }
+
     selectPiece(squareElement) {
         this.selectedSquareIndex = this.getSquareIndex(squareElement);
         squareElement.classList.add('selected');
+
+        this.onPieceSelected?.(this.selectedSquareIndex);
     }
 
     hasPiece(row, col) {
