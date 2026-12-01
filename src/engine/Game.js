@@ -233,9 +233,7 @@ export class Game {
     }
 
     #mustContinueCapture(move) {
-        return this.rules.continueCapture
-            && move.isCapture() 
-            && this.#moveGenerator.canCaptureFrom(move.to);
+        return move.isCapture() && this.#moveGenerator.canCaptureFrom(move.to);
     }
 
     #isMandatoryCaptureRequired() {

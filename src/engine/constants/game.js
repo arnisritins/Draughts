@@ -1,6 +1,7 @@
 export const RuleSet = Object.freeze({
     INTERNATIONAL: 'international',
     RUSSIAN: 'russian',
+    ENGLISH: 'english',
 });
 
 export const GameStatus = Object.freeze({

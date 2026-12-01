@@ -3,12 +3,11 @@ const rules = {
 
     boardSize: 8,
     initialRows: 3,
-    
-    flyingKings: true,
 
-    backwardCapture: true,
+    flyingKings: true,
     mandatoryCapture: true,
-    continueCapture: true,
+    menBackwardCapture: true,
+    immediatePromotion: true,
 };
 
 export default Object.freeze(rules);

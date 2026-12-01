@@ -94,7 +94,7 @@ export class MoveGenerator {
 
                 if (piece.isMan()) {
                     // Backward capture not allowed by rules
-                    if (!this.rules.backwardCapture && !isForward) {
+                    if (!this.rules.menBackwardCapture && !isForward) {
                         break;
                     }
                 }

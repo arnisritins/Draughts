@@ -1,5 +1,6 @@
 import { RuleSet } from './constants/game.js';
 import russian from './rules/russian.rules.js';
+import english from './rules/english.rules.js';
 import international from './rules/international.rules.js';
 
 export class Rules {
@@ -18,6 +19,9 @@ export class Rules {
 
             case RuleSet.RUSSIAN:
                 return russian;
+
+            case RuleSet.ENGLISH:
+                return english;
 
             default:
                 throw new Error(`Invalid rules name: '${name}'`);

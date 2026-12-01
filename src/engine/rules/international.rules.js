@@ -5,10 +5,9 @@ const rules = {
     initialRows: 4,
 
     flyingKings: true,
-    
-    backwardCapture: false,
-    mandatoryCapture: false,
-    continueCapture: true,
+    mandatoryCapture: true,
+    menBackwardCapture: true,
+    immediatePromotion: false,
 };
 
 export default Object.freeze(rules);

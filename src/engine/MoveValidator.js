@@ -49,7 +49,7 @@ export class MoveValidator {
                 throw new GameError(ErrorCode.MOVE_BACKWARD);
             }
 
-            if (captureSquare && !this.rules.backwardCapture && !this.isForwardMove(move)) {
+            if (captureSquare && !this.rules.menBackwardCapture && !this.isForwardMove(move)) {
                 throw new GameError(ErrorCode.CAPTURE_BACKWARD);
             }
         }
