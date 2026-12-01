@@ -1,4 +1,4 @@
-import { Player, GameStatus } from '../../src/engine/constants/game.js';
+import { Player, GameStatus, RuleSet } from '../../src/engine/constants/game.js';
 import { PieceType, Player } from '../../src/engine/constants/game.js';
 import { ErrorCode } from '../../src/engine/errors/codes.js';
 import { startGame, createGame, man, expectPiece, expectEmpty, expectError } from '../helpers.js';
@@ -6,10 +6,11 @@ import { startGame, createGame, man, expectPiece, expectEmpty, expectError } fro
 describe('Game state', () => {
 
     test('cannot start game with empty board', () => {
-        const game = createGame();
+        const game = createGame(null, RuleSet.RUSSIAN);
         
-        expectError(() => 
-            game.start(Player.WHITE), ErrorCode.EMPTY_BOARD);
+        expectError(
+            () => game.start(Player.WHITE), 
+            ErrorCode.EMPTY_BOARD);
     });
 
     test('resets game status', () => {

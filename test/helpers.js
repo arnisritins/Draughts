@@ -2,7 +2,7 @@ import { Game } from '../src/engine/Game.js';
 import { GameError } from '../src/engine/errors/GameError.js';
 import { PieceType, Player, RuleSet } from '../src/engine/constants/game.js';
 
-export function createGame(position, rules = RuleSet.RUSSIAN) {
+export function createGame(position = null, rules) {
     const game = new Game({ rules });
 
     if (position) {
@@ -12,10 +12,20 @@ export function createGame(position, rules = RuleSet.RUSSIAN) {
     return game;
 }
 
-export function startGame(position, startingPlayer = Player.WHITE) {
-    const game = createGame(position);
-    
-    game.start(startingPlayer);
+export function startGame(position, options) {
+    const defaults = {
+        player: Player.WHITE,
+        rules: RuleSet.RUSSIAN,
+    };
+
+    const config = {
+        ...defaults,
+        ...options
+    };
+
+    const game = createGame(position, config.rules);
+
+    game.start(config.player);
 
     return game;
 }
@@ -40,6 +50,14 @@ export function expectError(action, expectedCode) {
         expect(er).toBeInstanceOf(GameError);
         expect(er.code).toBe(expectedCode);
     }
+}
+
+export function expectKing(game, index, player) {
+    expectPiece(game, index, player, PieceType.KING);
+}
+
+export function expectMan(game, index, player) {
+    expectPiece(game, index, player, PieceType.MAN);
 }
 
 export function expectPiece(game, index, player, type) {

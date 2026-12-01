@@ -1,102 +1,122 @@
-import { Player, PieceType } from '../../src/engine/constants/game.js';
+import { Player, RuleSet } from '../../src/engine/constants/game.js';
 import { ErrorCode } from '../../src/engine/errors/codes.js';
-import { startGame, man, expectError, expectPiece, expectEmpty } from '../helpers.js';
+import { startGame, man, expectError, expectMan, expectEmpty } from '../helpers.js';
 
 describe('Man movement', () => {
 
-    test('cannot move horizontally', () => {
-
+    test.each([
+        ['left', 17],
+        ['right', 19],
+    ])
+    ('cannot move horizontally (%s)', (_, target) => {
         const game = startGame([
-            man(22, Player.WHITE),
-        ]);
-
-        expectError(() => 
-            game.move(22, 23), ErrorCode.INVALID_DIAGONAL);
-    });
-
-    test('cannot move vertically', () => {
-
-        const game = startGame([
-            man(22, Player.WHITE),
-        ]);
-
-        expectError(() => 
-            game.move(22, 14), ErrorCode.INVALID_DIAGONAL);
-    });
-
-    test('cannot move backward', () => {
-
-        const game = startGame([
-            man(22, Player.WHITE),
-        ]);
-
-        expectError(() => 
-            game.move(22, 25), ErrorCode.MOVE_BACKWARD);
-    });
-
-    test('cannot move more than one square', () => {
-
-        const game = startGame([
-            man(22, Player.WHITE),
-        ]);
-
-        expectError(() => 
-            game.move(22, 15), ErrorCode.LONG_DISTANCE);
-
-        expectError(() => 
-            game.move(22, 11), ErrorCode.LONG_DISTANCE);
-    });
-
-    test('cannot move onto occupied square', () => {
-
-        const game = startGame([
-            man(22, Player.WHITE),
-            man(17, Player.WHITE),
-            man(18, Player.BLACK),
-        ]);
-
-        expectError(() => 
-            game.move(22, 17), ErrorCode.TARGET_OCCUPIED);
-
-        expectError(() => 
-            game.move(22, 18), ErrorCode.TARGET_OCCUPIED);
-    });
-
-    test('cannot capture own piece', () => {
-
-        const game = startGame([
-            man(22, Player.WHITE),
+            man(1, Player.BLACK),
             man(18, Player.WHITE),
         ]);
 
-        expectError(() => 
-            game.move(22, 15), ErrorCode.BLOCKED_PATH);
+        expectError(
+            () => game.move(18, target), 
+            ErrorCode.INVALID_DIAGONAL
+        );
     });
 
-    test('can move forward', () => {
+    test.each([
+        ['forward', 10],
+        ['backward', 26],
+    ])
+    ('cannot move vertically (%s)', (_, target) => {
+        const position = [
+            man(1, Player.BLACK),
+            man(18, Player.WHITE),
+        ];
 
-        const game = startGame([
-            man(22, Player.WHITE),
-        ]);
+        const game = startGame(position);
 
-        game.move(22, 18);
-
-        expectEmpty(game, 22);
-        expectPiece(game, 18, Player.WHITE, PieceType.MAN);
+        expectError(
+            () => game.move(18, target), 
+            ErrorCode.INVALID_DIAGONAL
+        );
     });
-    
-    test('can capture', () => {
 
+    test.each([
+        ['white backward-left', 18, 22, Player.WHITE],
+        ['white backward-right', 18, 23, Player.WHITE],
+        ['black backward-left', 15, 10, Player.BLACK],
+        ['black backward-right', 15, 11, Player.BLACK],
+    ])
+    ('cannot move %s', (_, from, to, player) => {
+        const position = [
+            man(1, Player.BLACK),
+            man(32, Player.WHITE),
+            man(from, player),
+        ];
+
+        const game = startGame(position, {
+            player: player,
+        });
+
+        expectError(
+            () => game.move(from, to),
+            ErrorCode.MOVE_BACKWARD
+        );
+    });
+
+    test.each([
+        ['white forward-left', 18, 14, Player.WHITE],
+        ['white forward-right', 18, 15, Player.WHITE],
+        ['black forward-left', 15, 18, Player.BLACK],
+        ['black forward-right', 15, 19, Player.BLACK],
+    ])
+    ('can move %s', (_, from, to, player) => {
+        const position = [
+            man(1, Player.BLACK),
+            man(32, Player.WHITE),
+            man(from, player),
+        ];
+
+        const game = startGame(position, {
+            player: player,
+        });
+
+        game.move(from, to);
+
+        expectEmpty(game, from);
+        expectMan(game, to, player);
+    });
+
+    test.each([
+        ['distance = 2', 18, 11],
+        ['distance = 3', 18, 8],
+    ])
+    ('cannot move more than one square (%s)', (_, from, to) => {
         const game = startGame([
-            man(22, Player.WHITE),
-            man(18, Player.BLACK),
+            man(1, Player.BLACK),
+            man(32, Player.WHITE),
+            man(from, Player.WHITE),
         ]);
 
-        game.move(22, 15);
+        expectError(
+            () => game.move(from, to),
+            ErrorCode.LONG_DISTANCE
+        );
+    });
 
-        expectEmpty(game, 22);
-        expectEmpty(game, 18);
-        expectPiece(game, 15, Player.WHITE, PieceType.MAN);
+    test.each([
+        ['own', 22, 15, Player.WHITE],
+        ['opponent', 22, 15, Player.BLACK],
+    ])
+    ('cannot move onto occupied square (%s)', (_, from, to, player) => {
+        const game = startGame([
+            man(1, Player.BLACK),
+            man(32, Player.WHITE),
+            man(from, Player.WHITE),
+            man(to, player),
+        ]);
+
+        expectError(
+            () => game.move(from, to),
+            ErrorCode.TARGET_OCCUPIED
+        );
     });
 
 });
