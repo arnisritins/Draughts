@@ -12,8 +12,9 @@ game.setup();
 game.start('white');
 
 renderer.onMoveRequested = requestMove;
+renderer.onPieceSelected = pieceSelected;
 
-document.querySelector('.game-reset').addEventListener('click', () => {
+document.querySelector('.new-game').addEventListener('click', () => {
     game.reset();
     game.start('white');
     render();
@@ -25,13 +26,21 @@ document.querySelector('.game-state').addEventListener('click', () => {
 
 render();
 
+function pieceSelected(index) {
+
+}
 
 function requestMove(move) {
     try {
         game.move(move.from, move.to);
         render();
+
+        if (game.getState().status === 'finished') {
+            console.log('FINISHED');
+        }
     } catch(err) {
         console.log(`ERROR: ${err.message}`);
+        // console.log(err);
     }
 }
 

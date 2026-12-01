@@ -5,18 +5,8 @@ export class MoveGenerator {
         this.board = board;
     }
 
-    hasAnyCaptureForSquare(square) {
-        const maxDistance = this.#getMaxDistance(square);
-
-        for (const [rowDir, colDir] of this.#getAllDirections()) {
-            const moves = this.#walkDiagonal(square, rowDir, colDir, maxDistance);
-
-            if (moves.some(move => move.isCapture)) {
-                return true;
-            }
-        }
-
-        return false;
+    canCaptureFrom(square) {
+        return this.#hasMatchingMoveFrom(square, move => move.isCapture);
     }
 
     hasAnyCapture(player) {
@@ -33,14 +23,26 @@ export class MoveGenerator {
                 continue;
             }
 
-            const maxDistance = this.#getMaxDistance(square);
+            if (this.#hasMatchingMoveFrom(square, predicate)) {
+                return true;
+            }
+        }
 
-            for (const [rowDir, colDir] of this.#getAllDirections()) {
-                const moves = this.#walkDiagonal(square, rowDir, colDir, maxDistance);
+        return false;
+    }
 
-                if (moves.some(predicate)) {
-                    return true;
-                }
+    #hasMatchingMoveFrom(square, predicate) {
+        if (!square?.piece) {
+            return false;
+        }
+
+        const maxDistance = this.#getMaxDistance(square);
+
+        for (const [rowDir, colDir] of this.#getAllDirections()) {
+            const moves = this.#walkDiagonal(square, rowDir, colDir, maxDistance);
+
+            if (moves.some(predicate)) {
+                return true;
             }
         }
 
@@ -69,8 +71,8 @@ export class MoveGenerator {
             ? rowDir === -1 
             : rowDir === 1;
 
-        let captures = [];
-        let simpleMoves = [];
+        const captures = [];
+        const simpleMoves = [];
 
         for (let dist = 1; dist <= maxDistance; dist++) {
             let row = square.row + (rowDir * dist);
@@ -90,37 +92,36 @@ export class MoveGenerator {
             // Opponent piece
             if (target.piece && target.piece.player !== piece.player) {
 
-                // Backward capture not allowed by rules
-                if (piece.isMan() && !this.rules.backwardCapture && !isForward) {
-                    break;
+                if (piece.isMan()) {
+                    // Backward capture not allowed by rules
+                    if (!this.rules.backwardCapture && !isForward) {
+                        break;
+                    }
                 }
 
                 const landRow = row + rowDir;
                 const landCol = col + colDir;
 
                 if (this.board.isInside(landRow, landCol)) {
-                    const landing = this.board
-                        .getSquare({ row: landRow, col: landCol });
-                    
-                    if (landing.piece) {
-                        break;
-                    }
-
-                    // Register first landing square
-                    captures.push({
-                        from: square, 
-                        to: landing, 
-                        isCapture: true,
+                    const landing = this.board.getSquare({
+                        row: landRow, 
+                        col: landCol,
                     });
+                    
+                    if (!landing.piece) {
+                        // Register first landing square
+                        captures.push({
+                            from: square, 
+                            to: landing, 
+                            isCapture: true,
+                        });
+                    }
                 }
-            }
 
-            // First simple move already registered
-            if (simpleMoves.length) {
                 break;
             }
 
-            if ((piece.isKing() || isForward) && !target.piece) {
+            if (simpleMoves.length === 0 && (piece.isKing() || isForward) && !target.piece) {
                 simpleMoves.push({ 
                     from: square, 
                     to: target, 

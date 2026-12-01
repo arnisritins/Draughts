@@ -12,7 +12,7 @@ export class Game {
     #status;
     #currentPlayer;
     #winner;
-    #pendingCapture;
+    #forcedCaptureSquare;
 
     #validator;
     #moveGenerator;
@@ -32,7 +32,7 @@ export class Game {
         this.#status = GameStatus.NEW;
         this.#currentPlayer = null;
         this.#winner = null;
-        this.#pendingCapture = null;
+        this.#forcedCaptureSquare = null;
     }
 
     /**
@@ -93,17 +93,6 @@ export class Game {
 
         this.#analyzeMove(move);
         this.#validateMove(move);
-
-        if (this.#pendingCapture) {
-            if (this.#pendingCapture.index !== move.from.index) {
-                throw new GameError(ErrorCode.CAPTURE_NOT_COMPLETED);
-            }
-        }
-
-        if (this.#isMandatoryCaptureRequired() && !move.isCapture()) {
-            throw new GameError(ErrorCode.MUST_CAPTURE);
-        }
-
         this.#applyMove(move);
     }
 
@@ -116,7 +105,7 @@ export class Game {
         this.#status = GameStatus.NEW;
         this.#currentPlayer = null;
         this.#winner = null;
-        this.#pendingCapture = null;
+        this.#forcedCaptureSquare = null;
 
         this.board.clear();
         this.board.setup();
@@ -134,11 +123,15 @@ export class Game {
             status: this.#status,
             currentPlayer: this.#currentPlayer,
             winner: this.#winner,     
-            pendingCapture: this.#pendingCapture?.index,         
+            forcedCapture: this.#forcedCaptureSquare?.index,         
         });
     }
 
     #analyzeMove(move) {
+        if (!move.piece) {
+            return;
+        }
+
         const occupiedSquares = this.#getOccupiedSquares(move);
 
         const ownSquares = occupiedSquares.filter(
@@ -147,7 +140,7 @@ export class Game {
 
         move.isBlocked = occupiedSquares.length > 1 || ownSquares.length > 0;
 
-        move.isPromotion = move.piece?.isWhite() 
+        move.isPromotion = move.piece.isWhite() 
             ? move.to.row === 0
             : move.to.row === this.board.size - 1
 
@@ -157,16 +150,28 @@ export class Game {
     }
 
     #validateMove(move) {
+        // Check player turn
         if (move.piece?.player !== this.#currentPlayer) {
             throw new GameError(ErrorCode.WRONG_PLAYER);
         }
 
+        // Validate move geometry
         this.#validator.validate(move);
+
+        // Check for pending capture
+        if (this.#forcedCaptureSquare) {
+            if (this.#forcedCaptureSquare.index !== move.from.index) {
+                throw new GameError(ErrorCode.CAPTURE_NOT_COMPLETED);
+            }
+        }
+
+        // Check for mandatory capture
+        if (!move.isCapture() && this.#isMandatoryCaptureRequired()) {
+            throw new GameError(ErrorCode.MUST_CAPTURE);
+        }
     }
 
     #applyMove(move) {
-        // console.log('MOVE:', JSON.parse(JSON.stringify(move)));
-
         this.board.setPiece(move.to, move.piece);
         this.board.removePiece(move.from);
 
@@ -179,19 +184,7 @@ export class Game {
         }
 
         this.#checkGameEnd();
-
-        if (!this.#isFinished()) {
-            // Check if multi-capture is not completed
-            if (this.rules.continueCapture && move.isCapture() && this.#moveGenerator.hasAnyCaptureForSquare(move.to)) {
-                this.#pendingCapture = move.to;
-                return;
-            }
-
-            this.#switchPlayer();
-        }
-
-        // Complete capture
-        this.#pendingCapture = null;
+        this.#updateTurn(move);
     }
 
     #checkGameEnd() {
@@ -201,6 +194,23 @@ export class Game {
         if (!this.#moveGenerator.hasAnyMove(opponent)) {
             this.#finishGame(this.#currentPlayer);
         }
+    }
+
+    #updateTurn(move) {
+        if (this.#isFinished()) {
+            this.#forcedCaptureSquare = null;
+            return;
+        }
+        
+        // Check if multi-capture is not completed
+        if (this.#mustContinueCapture(move)) {
+            this.#forcedCaptureSquare = move.to;
+            return;
+        }
+
+        this.#forcedCaptureSquare = null;
+
+        this.#switchPlayer();
     }
 
     #switchPlayer() {
@@ -222,7 +232,17 @@ export class Game {
         this.#winner = winner;
     }
 
+    #mustContinueCapture(move) {
+        return this.rules.continueCapture
+            && move.isCapture() 
+            && this.#moveGenerator.canCaptureFrom(move.to);
+    }
+
     #isMandatoryCaptureRequired() {
+        if (this.#forcedCaptureSquare) {
+            return true;
+        }
+        
         if (!this.rules.mandatoryCapture) {
             return false;
         }

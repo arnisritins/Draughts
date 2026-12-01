@@ -31,7 +31,7 @@ export class HtmlRenderer {
                     squareElement.dataset.row = row;
                     squareElement.dataset.col = col;
 
-                    this.addDebugInfo(squareElement, square.index, row, col);
+                    this.addDebugInfo(squareElement, square.index);
                 } else { 
                     squareElement = this.createSquare('white');
                 }
@@ -40,15 +40,15 @@ export class HtmlRenderer {
             }
         }
 
-        if (this.state.pendingCapture) {
-            this.selectPieceByIndex(this.state.pendingCapture);
+        if (this.state.forcedCapture) {
+            this.selectPieceByIndex(this.state.forcedCapture);
         }
     }
 
-    addDebugInfo(squareElement, squareIndex, row, col) {
+    addDebugInfo(squareElement, squareIndex) {
         var el = document.createElement('span');
         el.className = 'info'
-        el.innerText = `${squareIndex} (${row},${col})`;
+        el.innerText = `${squareIndex}`;
         squareElement.appendChild(el);
     }
 
@@ -131,7 +131,7 @@ export class HtmlRenderer {
         if (squareIndex === this.selectedSquareIndex) {
 
             // Capture is not completed
-            if (this.state.pendingCapture) {
+            if (this.state.forcedCapture) {
                 return;
             }
 
@@ -143,7 +143,7 @@ export class HtmlRenderer {
         if (this.hasPiece(meta.row, meta.col)) {
 
             // Capture is not completed
-            if (this.state.pendingCapture) {
+            if (this.state.forcedCapture) {
                 return;
             }
 
@@ -157,8 +157,6 @@ export class HtmlRenderer {
             from: this.selectedSquareIndex,
             to: squareIndex,
         });
-
-        // this.selectedSquareIndex = null;
     }
 
     unselectPiece() {
