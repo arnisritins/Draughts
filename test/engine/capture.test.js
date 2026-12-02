@@ -1,32 +1,37 @@
 import { Player, PieceType } from '../../src/engine/constants/game.js';
 import { ErrorCode } from '../../src/engine/errors/codes.js';
-import { startGame, man, expectPiece, expectEmpty, expectError } from '../helpers.js';
+import { startGame, man, expectMan, expectEmpty, expectError } from '../helpers.js';
 
 describe('Captures', () => {
 
-    test('can capture', () => {
+    test('can man capture', () => {
+        const position = [
+            man(1, Player.BLACK),
+            man(18, Player.WHITE),
+            man(15, Player.BLACK),
+        ];
 
-        const game = startGame([
-            man(22, Player.WHITE),
-            man(18, Player.BLACK),
-        ]);
+        const game = startGame(position);
 
-        game.move(22, 15);
+        game.move(18, 11);
 
-        expectEmpty(game, 22);
         expectEmpty(game, 18);
-        expectPiece(game, 15, Player.WHITE, PieceType.MAN);
+        expectEmpty(game, 15);
+        expectMan(game, 11, Player.WHITE);
     });
 
-    test('cannot capture own piece', () => {
-
-        const game = startGame([
-            man(22, Player.WHITE),
+    test('man cannot capture own piece', () => {
+        const position = [
+            man(1, Player.BLACK),
             man(18, Player.WHITE),
-        ]);
+            man(15, Player.WHITE),
+        ];
 
-        expectError(() => 
-            game.move(22, 15), ErrorCode.BLOCKED_PATH);
+        const game = startGame(position);
+
+        expectError(
+            () =>  game.move(18, 11), 
+            ErrorCode.BLOCKED_PATH);
     });
     
 });

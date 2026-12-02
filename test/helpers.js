@@ -73,3 +73,7 @@ export function expectEmpty(game, index) {
 
     expect(piece).toBeNull();
 }
+
+export function expectTurn(game, player) {
+    expect(game.getState().currentPlayer).toBe(player);
+}

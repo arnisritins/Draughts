@@ -140,7 +140,7 @@ export class Game {
 
         move.isBlocked = occupiedSquares.length > 1 || ownSquares.length > 0;
 
-        move.isPromotion = move.piece.isWhite() 
+        move.promotionRowReached = move.piece.isWhite() 
             ? move.to.row === 0
             : move.to.row === this.board.size - 1
 
@@ -179,12 +179,28 @@ export class Game {
             this.board.removePiece(move.captureSquare);
         }
 
-        if (move.isPromotion) {
+        if (move.promotionRowReached && this.rules.immediatePromotion) {
             move.piece.promote();
         }
 
+        const mustContinueCapture = this.#mustContinueCapture(move);
+
+        if (move.promotionRowReached && !this.rules.immediatePromotion && !mustContinueCapture) {
+            move.piece.promote();
+        }
+
+        // Check if multi-capture is not completed
+        if (mustContinueCapture) {
+            this.#forcedCaptureSquare = move.to;
+            return;
+        }
+
+        this.#forcedCaptureSquare = null;
         this.#checkGameEnd();
-        this.#updateTurn(move);
+
+        if (!this.#isFinished()) {
+            this.#switchPlayer();
+        }
     }
 
     #checkGameEnd() {
@@ -194,23 +210,6 @@ export class Game {
         if (!this.#moveGenerator.hasAnyMove(opponent)) {
             this.#finishGame(this.#currentPlayer);
         }
-    }
-
-    #updateTurn(move) {
-        if (this.#isFinished()) {
-            this.#forcedCaptureSquare = null;
-            return;
-        }
-        
-        // Check if multi-capture is not completed
-        if (this.#mustContinueCapture(move)) {
-            this.#forcedCaptureSquare = move.to;
-            return;
-        }
-
-        this.#forcedCaptureSquare = null;
-
-        this.#switchPlayer();
     }
 
     #switchPlayer() {

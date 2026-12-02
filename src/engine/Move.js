@@ -22,7 +22,7 @@ export class Move {
         this.occupiedSquares = [];
         this.captureSquare = undefined;
         this.isBlocked = undefined;
-        this.isPromotion = undefined;
+        this.promotionRowReached = undefined; 
     }
 
     isCapture() {

@@ -2,11 +2,11 @@ import { Game } from '../engine/Game.js';
 import { HtmlRenderer } from '../renderer/HtmlRenderer.js';
 import '../renderer/HtmlRenderer.css';
 
-var game = new Game({
+const game = new Game({
     rules: 'russian',
 });
 
-var renderer = new HtmlRenderer('draughts', game.rules.boardSize);
+const renderer = new HtmlRenderer('draughts', game.rules.boardSize);
 
 game.setup();
 game.start('white');

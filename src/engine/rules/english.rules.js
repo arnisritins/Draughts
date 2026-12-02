@@ -7,7 +7,7 @@ const rules = {
     flyingKings: false,
     mandatoryCapture: true,
     menBackwardCapture: false,
-    immediatePromotion: true,
+    immediatePromotion: false,
 };
 
 export default Object.freeze(rules);
