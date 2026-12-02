@@ -29,17 +29,17 @@ body {
 .btn {
     padding: 10px 20px;
     font-size: 14px;
-    border: 1px solid #333;
-    background: #f0f0f0;
-    cursor: pointer;
+    font-weight: bold;
+    border: 1px solid #503623;
     border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    font-family: "Arial", sans-serif;
+    color: #503623;
     transition: background-color 0.2s;
 }
 
-.btn:hover {
-    background-color: #e0e0e0;
-}
-
 .btn:active {
-    background-color: #d0d0d0;
+    background-color: #503623;
+    color: #fff;
 }
