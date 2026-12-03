@@ -20,9 +20,9 @@ document.querySelector('.new-game').addEventListener('click', () => {
     render();
 });
 
-document.querySelector('.game-state').addEventListener('click', () => {
-    console.log(game.getState());
-});
+// document.querySelector('.game-state').addEventListener('click', () => {
+//     console.log(game.getState());
+// });
 
 render();
 

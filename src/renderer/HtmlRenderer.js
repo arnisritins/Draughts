@@ -31,7 +31,7 @@ export class HtmlRenderer {
                     squareElement.dataset.row = row;
                     squareElement.dataset.col = col;
 
-                    this.addDebugInfo(squareElement, square.index);
+                    // this.addDebugInfo(squareElement, square.index);
                 } else { 
                     squareElement = this.createSquare('white');
                 }
