@@ -30,6 +30,15 @@ export function startGame(position, options) {
     return game;
 }
 
+export function getOpponent(player) {
+    const map = {};
+
+    map[Player.WHITE] = Player.BLACK;
+    map[Player.BLACK] = Player.WHITE;
+    
+    return map[player];
+}
+
 export function man(index, player) {
     return { index, type: PieceType.MAN, player };
 }

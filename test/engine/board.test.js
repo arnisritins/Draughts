@@ -1,12 +1,24 @@
-import { Board } from '../../src/engine/Board.js';
-import { Rules } from '../../src/engine/Rules.js';
-import { RuleSet } from '../../src/engine/constants/game.js';
+import { RuleSet, Player } from '../../src/engine/constants/game.js';
+import { startGame, man } from '../helpers.js';
 
 describe('Board geometry', () => {
-    test('should initialize with correct size', () => {
-        const rules = new Rules(RuleSet.RUSSIAN);
-        const board = new Board(rules.boardSize, rules.initialRows);
 
-        expect(board.size).toBe(8);
+    test.each([
+        [RuleSet.INTERNATIONAL, 10],
+        [RuleSet.RUSSIAN, 8],
+        [RuleSet.ENGLISH, 8],
+    ])
+    ('can initialize %s board with size = %s', (rules, size) => {
+        const position = [
+            man(1, Player.BLACK),
+        ];
+
+        const game = startGame(position, {
+            rules: rules,
+        });
+
+        expect(game.getState().board.length)
+            .toBe(size);
     });
+
 });
