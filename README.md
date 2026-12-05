@@ -5,11 +5,19 @@ Draughts game engine build with JavaScript.
 
 ## Development
 
-### Serve
-Serve client app (http://localhost:3333):
+### Run server
+Run server app (http://localhost:3000):
 ```
-npm run dev
+npm run dev:server
 ```
+
+
+### Run client
+Run client app (http://localhost:3333):
+```
+npm run dev:client
+```
+
 
 ### Run tests
 Run tests in watch mode:
