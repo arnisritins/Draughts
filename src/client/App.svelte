@@ -1,13 +1,8 @@
 <script>
-    import { route, navigate } from './router.js';
-
+    import { route } from './router.js';
+    
     const CurrentPage = $derived($route?.component);
 </script>
-
-<nav>
-  <button onclick={() => navigate('/')}>Home</button>
-  <button onclick={() => navigate('/about')}>About</button>
-</nav>
 
 {#if $route && CurrentPage}
     <CurrentPage {...$route.props} />

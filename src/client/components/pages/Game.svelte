@@ -1,16 +1,42 @@
 <script>
+    import { onMount, onDestroy } from 'svelte';
+    import { navigate } from '../../router.js';
+
 	let { id } = $props();
+
+    onMount(() => {
+
+	});
+
+    onDestroy(() => {
+
+    });
+
+    function copyUrl() {
+
+    }
+
+    function exit() {
+        navigate('/');
+    }
 </script>
 
-<div>
-    <h1>Draughts</h1>
-    <p>Waiting for the opponent...</p>
+<div class="page">
+    <section>
+        <div class="loader"></div>
+        <p>Waiting for the opponent...</p>
+    </section>
 
-    <p>Game ID: {id}</p>
+    <section>
+        <div id="draughts"></div>
+    </section>
+
+    <nav class="nav horizontal">
+        <button onclick={exit} class="btn light">
+            &laquo; Go Back
+        </button>
+            <button onclick={copyUrl} class="btn">
+            Copy URL
+        </button>
+    </nav>
 </div>
-
-<style>
-    div {
-        text-align: center;
-    }
-</style>

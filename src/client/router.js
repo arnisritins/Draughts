@@ -3,6 +3,7 @@ import { writable } from 'svelte/store';
 import Home from './components/pages/Home.svelte';
 import About from './components/pages/About.svelte';
 import Game from './components/pages/Game.svelte';
+import Demo from './components/pages/Demo.svelte';
 
 // Allowed routes
 export const routes = [
@@ -13,6 +14,10 @@ export const routes = [
     {
         pattern: /^\/about$/,
         component: About,
+    },
+    {
+        pattern: /^\/demo$/,
+        component: Demo,
     },
     {
         pattern: /^\/game\/(?<id>[^/]+)$/,

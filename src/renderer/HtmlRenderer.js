@@ -1,3 +1,5 @@
+import './style.css';
+
 export class HtmlRenderer {
 
     constructor(id, size) {
@@ -43,6 +45,11 @@ export class HtmlRenderer {
         if (this.state.forcedCapture) {
             this.selectPieceByIndex(this.state.forcedCapture);
         }
+    }
+
+    destroy() {
+        this.element.removeEventListener('click', this.onSquareClicked);
+        this.element.innerHTML = '';
     }
 
     addDebugInfo(squareElement, squareIndex) {

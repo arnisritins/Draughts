@@ -8,19 +8,25 @@
 
         navigate(`/game/${id}`);
     }
+
+    function playDemo() {
+        navigate(`/demo`);
+    }
 </script>
 
-<div class="new-game">
-    <h1>Draughts</h1>
-    <p>Welcome to the Draughts game!</p>
+<div class="page">
+    <header>
+        <h1>Draughts</h1>
+        <p>Welcome to the Draughts game!</p>
+    </header>
 
-    <button onclick={createGame}>
-        Play with Friend
-    </button>
+    <nav class="nav vertical">
+        <button class="btn" onclick={createGame}>
+            Play with Friend
+        </button>
+
+        <button class="btn light" onclick={playDemo}>
+            Demo
+        </button>
+    </nav>
 </div>
-
-<style>
-    .new-game {
-        text-align: center;
-    }
-</style>
