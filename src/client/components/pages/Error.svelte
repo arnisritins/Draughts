@@ -1,5 +1,5 @@
 <script>
-    import NavLink from '../NavLink.svelte';
+    import NavLink from '../controls/NavLink.svelte';
 </script>
 
 <div class="page">
