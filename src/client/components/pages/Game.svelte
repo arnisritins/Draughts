@@ -1,6 +1,7 @@
 <script>
     import { onMount, onDestroy } from 'svelte';
     import { navigate } from '../../router.js';
+    import Button from '../controls/Button.svelte';
 
 	let { id } = $props();
 
@@ -32,11 +33,11 @@
     </section>
 
     <nav class="nav horizontal">
-        <button onclick={exit} class="btn light">
+        <Button onclick={exit} variant="secondary">
             &laquo; Go Back
-        </button>
-            <button onclick={copyUrl} class="btn">
+        </Button>
+        <Button onclick={copyUrl}>
             Copy URL
-        </button>
+        </Button>
     </nav>
 </div>

@@ -1,4 +1,8 @@
 :root {
+    --dark-color: #503623;
+    --white-color: #ffffff;
+    --text-color: #8d7c70;
+
     font-family: 'Rubik', sans-serif;
     font-synthesis: none;
 }
@@ -6,6 +10,13 @@
 html, body {
     padding: 0;
     margin: 0;
+}
+
+body {
+    background: 
+        radial-gradient(circle at top right, rgba(200, 154, 106, 0.35), transparent 35%),
+        radial-gradient(circle at bottom left, rgba(117, 85, 58, 0.12), transparent 40%),
+        linear-gradient(135deg, #fffaf6, #f4ebe2);
 }
 
 #app {
@@ -17,13 +28,13 @@ html, body {
 
 h1 {
     margin: 0;
-    color: #000;
+    color: var(--dark-color);
     font-size: 28px;
     margin-bottom: 10px;
 }
 
 p {
-    color: #777;
+    color: var(--text-color);
     margin: 0;
 }
 
@@ -56,15 +67,8 @@ a {
     justify-content: center;
     align-items: center;
     padding: 0 10px;
-}
+        box-sizing: border-box;
 
-.nav.vertical {
-    flex-direction: column;
-    width: min(320px, 100%);
-}
-
-.nav.vertical button {
-    width: 100%;
 }
 
 .nav.horizontal {
@@ -72,27 +76,42 @@ a {
     flex-wrap: wrap;
 }
 
-.nav.horizontal button {
+.nav.vertical {
+    flex-direction: column;
+    width: min(320px, 100%);
+}
+
+.nav.horizontal .btn {
     width: auto;
 }
 
+.nav.vertical .btn {
+    width: 100%;
+}
 
 
-button {
+
+.btn {
+    display: block;
+    box-sizing: border-box;
     padding: 8px 15px;
-    border: 2px solid #111;
-    border-radius: 4px;
-    color: #fff;
-    background: #111;
+    border: 2px solid var(--dark-color);
+    border-radius: 5px;
     font: inherit;
     font-weight: normal;
-    font-size: 16px;
+    font-size: 15px;
+    text-decoration: none;
     cursor: pointer;
 }
 
-button.light {
+.btn.primary {
+    background: var(--dark-color);
+    color: var(--white-color);
+}
+
+.btn.secondary {
     background: transparent;
-    color: #111;
+    color: var(--dark-color);
 }
 
 
@@ -100,8 +119,8 @@ button.light {
 .loader {
     width: 40px;
     height: 40px;
-    border: 4px solid #ddd;
-    border-top: 4px solid #111;
+    border: 4px solid rgba(0, 0, 0, 0.2);
+    border-top: 4px solid var(--dark-color);
     border-radius: 50%;
     animation: spin 1.5s linear infinite;
     margin: 20px auto;

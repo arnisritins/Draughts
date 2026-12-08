@@ -1,10 +1,16 @@
-<div>
-    <h1>About</h1>
-    <p>Page about Draughts game.</p>
-</div>
+<script>
+    import NavLink from '../controls/NavLink.svelte';
+</script>
 
-<style>
-    div {
-        text-align: center;
-    }
-</style>
+<div class="page">
+    <section>
+        <h1>About</h1>
+        <p>Page about Draughts game.</p>
+    </section>
+
+    <nav>
+        <NavLink path="/" variant="secondary">
+            Home
+        </NavLink>
+    </nav>
+</div>

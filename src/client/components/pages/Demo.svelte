@@ -3,6 +3,7 @@
     import { Game } from '../../../engine/Game.js';
     import { HtmlRenderer } from '../../../renderer/HtmlRenderer.js';
     import { navigate } from '../../router.js';
+    import Button from '../controls/Button.svelte';
 
     let game;
     let renderer;
@@ -53,11 +54,11 @@
     </section>
     
     <nav class="nav horizontal">
-        <button onclick={exit} class="btn light">
+        <Button onclick={exit} variant="secondary">
             &laquo; Go Back
-        </button>
-        <button onclick={startGame} class="btn">
+        </Button>
+        <Button onclick={startGame}>
             New Game
-        </button>
+        </Button>
     </nav>
 </div>
