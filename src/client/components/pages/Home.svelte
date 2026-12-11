@@ -1,21 +1,5 @@
 <script>
-    import { navigate } from '../../router.js';
     import NavLink from '../controls/NavLink.svelte';
-    import Button from '../controls/Button.svelte';
-
-	function createGame(e) {
-        e.preventDefault();
-
-        const id = generateId();
-
-        // TODO: initialize game room...
-
-        navigate(`/game/${id}`);
-    }
-
-    function generateId() {
-        return crypto.randomUUID().toUpperCase();
-    }
 </script>
 
 <div class="page">
@@ -25,9 +9,9 @@
     </header>
 
     <nav class="nav vertical">
-        <Button onclick={createGame}>
+        <NavLink path="/game/new">
             Play with Friend
-        </Button>
+        </NavLink>
         <NavLink path="/demo" variant="secondary">
             Demo
         </NavLink>

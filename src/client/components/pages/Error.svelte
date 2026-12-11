@@ -8,7 +8,7 @@
         <p>Sorry but the page is not found.</p>
     </section>
     <nav>
-        <NavLink path="/" variant="light">
+        <NavLink path="/" variant="secondary">
             Home
         </NavLink>
     </nav>

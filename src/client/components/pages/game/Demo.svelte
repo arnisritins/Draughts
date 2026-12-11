@@ -1,9 +1,9 @@
 <script>
 	import { onMount, onDestroy } from 'svelte';
-    import { Game } from '../../../engine/Game.js';
-    import { HtmlRenderer } from '../../../renderer/HtmlRenderer.js';
-    import { navigate } from '../../router.js';
-    import Button from '../controls/Button.svelte';
+    import { Game } from '../../../../engine/Game.js';
+    import { HtmlRenderer } from '../../../../renderer/HtmlRenderer.js';
+    import { navigate } from '../../../router.js';
+    import Button from '../../controls/Button.svelte';
 
     let game;
     let renderer;
@@ -12,8 +12,8 @@
         game = new Game({
             rules: 'russian',
         });
-
-        renderer = new HtmlRenderer('draughts', game.rules.boardSize);
+        
+        renderer = new HtmlRenderer(document.getElementById('draughts'), game.rules.boardSize);
         renderer.onMoveRequested = requestMove;
 
         startGame();
@@ -55,7 +55,7 @@
     
     <nav class="nav horizontal">
         <Button onclick={exit} variant="secondary">
-            &laquo; Go Back
+            Exit
         </Button>
         <Button onclick={startGame}>
             New Game

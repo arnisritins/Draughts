@@ -2,8 +2,8 @@ import './style.css';
 
 export class HtmlRenderer {
 
-    constructor(id, size) {
-        this.element = document.getElementById(id);
+    constructor(element, size) {
+        this.element = element;
         this.size = size;
         this.selectedSquareIndex = null;
 

@@ -7,6 +7,11 @@
     font-synthesis: none;
 }
 
+::selection {
+    color: var(--white-color);
+    background-color: var(--dark-color);
+}
+
 html, body {
     padding: 0;
     margin: 0;
@@ -50,6 +55,9 @@ a {
     align-items: center;
     justify-content: center;
     width: 100%;
+
+    box-sizing: border-box;
+    padding: 10px;
 }
 
 .page header {
@@ -66,9 +74,6 @@ a {
     gap: 12px;
     justify-content: center;
     align-items: center;
-    padding: 0 10px;
-        box-sizing: border-box;
-
 }
 
 .nav.horizontal {
@@ -114,6 +119,10 @@ a {
     color: var(--dark-color);
 }
 
+.btn:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
 
 
 .loader {

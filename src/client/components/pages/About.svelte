@@ -10,7 +10,7 @@
 
     <nav>
         <NavLink path="/" variant="secondary">
-            Home
+            Back to Home
         </NavLink>
     </nav>
 </div>
