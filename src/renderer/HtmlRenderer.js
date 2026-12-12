@@ -17,13 +17,17 @@ export class HtmlRenderer {
 
     render(state) {
         this.state = state;
+
         this.element.innerHTML = "";
+        this.selectedSquareIndex = null;
 
         const boardElement = this.createBoard();
         this.element.appendChild(boardElement);
 
-        for (let row = 0; row < this.size; row++) {
-            for (let col = 0; col < this.size; col++) {
+        for (let displayRow = 0; displayRow < this.size; displayRow++) {
+            for (let displayCol = 0; displayCol < this.size; displayCol++) {
+                const { row, col } = this.getBoardCoordinates(displayRow, displayCol);
+                    
                 let squareElement;
 
                 if (this.isPlayable(row, col)) {
@@ -54,8 +58,8 @@ export class HtmlRenderer {
     }
 
     addDebugInfo(squareElement, squareIndex) {
-        var el = document.createElement('span');
-        el.className = 'info'
+        const el = document.createElement('span');
+        el.className = 'info';
         el.innerText = `${squareIndex}`;
         squareElement.appendChild(el);
     }
@@ -101,6 +105,20 @@ export class HtmlRenderer {
         }
 
         return pieceElement;
+    }
+
+    getBoardCoordinates(displayRow, displayCol) {
+        if (this.localPlayer === 'black') {
+            return {
+                row: this.size - displayRow - 1,
+                col: this.size - displayCol - 1,
+            };
+        }
+
+        return {
+            row: displayRow,
+            col: displayCol,
+        };
     }
 
     isPlayable(row, col) {
