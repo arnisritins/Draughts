@@ -1,6 +1,6 @@
  :root {
-    --white-square-color: #C89A6A;
-    --black-square-color: #75553A;
+    --light-square-color: #C89A6A;
+    --dark-square-color: #75553A;
     --selected-square-color: #eecc76;
 
     --white-piece-color: #ffffff;
@@ -42,12 +42,12 @@
     margin: 0;
 }
 
-.board .square.white {
-    background: var(--white-square-color);
+.board .square.light {
+    background: var(--light-square-color);
 }
 
-.board .square.black {
-    background: var(--black-square-color);    
+.board .square.dark {
+    background: var(--dark-square-color);    
 }
 
 .board .square.selected {
@@ -62,7 +62,6 @@
     font-weight: bold;
     left: 0;
     top: 0;
-    /* display: none; */
 }
 
 

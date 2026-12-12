@@ -29,15 +29,14 @@ export class HtmlRenderer {
                 if (this.isPlayable(row, col)) {
                     const square = this.state.board[row][col];
 
-                    squareElement = this.createSquare('black', square.piece);
-                    squareElement.id = square.index;
+                    squareElement = this.createSquare('dark', square.piece);
                     squareElement.dataset.index = square.index;
                     squareElement.dataset.row = row;
                     squareElement.dataset.col = col;
 
                     // this.addDebugInfo(squareElement, square.index);
                 } else { 
-                    squareElement = this.createSquare('white');
+                    squareElement = this.createSquare('light');
                 }
                 
                 boardElement.appendChild(squareElement);
@@ -113,7 +112,7 @@ export class HtmlRenderer {
             return;
         }
 
-        const squareElement = e.target.closest('.square.black');
+        const squareElement = e.target.closest('.square.dark');
 
         if (!squareElement) {
             return;
@@ -181,7 +180,7 @@ export class HtmlRenderer {
     }
 
     selectPieceByIndex(index) {
-        const squareElement = document.getElementById(index);
+        const squareElement = this.element.querySelector(`[data-index="${index}"]`);
         this.selectedSquareIndex = this.getSquareIndex(squareElement);
         squareElement.classList.add('selected');
     }
