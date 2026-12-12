@@ -2,13 +2,13 @@
     import { onMount } from 'svelte';
     import { HtmlRenderer } from '../../../renderer/HtmlRenderer.js';
 
-    let { state: gameState, onmove } = $props();
+    let { state: gameState, player, onmove } = $props();
 
     let element;
     let renderer = $state(null);
 
     onMount(() => {        
-        renderer = new HtmlRenderer(element, gameState.board.length);
+        renderer = new HtmlRenderer(element, gameState.board.length, player);
         renderer.onMoveRequested = (move) => {
             onmove?.(move);
         };

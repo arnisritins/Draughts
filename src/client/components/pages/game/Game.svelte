@@ -19,6 +19,7 @@
     let status = $state(PAGE_STATUS.LOADING);
     let statusMessage = $state(null);
     let copied = $state(false);
+    let player = $state(null);
 
     onMount(() => {
         socket.on('game:start', handleStart);
@@ -63,12 +64,13 @@
             } else {
                 status = PAGE_STATUS.WAITING;
             }
+
+            player = res.player;
         });
     }
 
     function requestMove(move) {
         socket.emit('game:move', move, (res) => {
-            console.log(res);
             if (!res.ok) {
                 statusMessage = res.error.code;
                 return;
@@ -126,7 +128,10 @@
             <div class="game-message">
                 <p>{statusMessage}</p>
             </div>
-            <GameBoard state={gameState} onmove={requestMove} />
+            <GameBoard 
+                state={gameState} 
+                player={player} 
+                onmove={requestMove} />
         </section>
 
         <nav class="nav horizontal">

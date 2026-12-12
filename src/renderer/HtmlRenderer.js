@@ -2,9 +2,11 @@ import './style.css';
 
 export class HtmlRenderer {
 
-    constructor(element, size) {
+    constructor(element, size, localPlayer = null) {
         this.element = element;
         this.size = size;
+        this.localPlayer = localPlayer;
+
         this.selectedSquareIndex = null;
 
         // Bind 'this'
@@ -107,13 +109,17 @@ export class HtmlRenderer {
     }
 
     onSquareClicked(e) {
-        if (this.state.status === 'finished') {
+        if (this.state.status !== 'running') {
             return;
         }
 
         const squareElement = e.target.closest('.square.black');
 
         if (!squareElement) {
+            return;
+        }
+
+        if (this.localPlayer && this.state.currentPlayer !== this.localPlayer) {
             return;
         }
 

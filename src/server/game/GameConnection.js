@@ -54,15 +54,19 @@ export class GameConnection {
 
             const state = game.instance.getState();
 
+            const player = this.sessionService
+                .getPlayerColor(game, this.playerId);
+
+            ack(success({
+                state: state,
+                player: player,
+            }));
+
             if (startedNow) {
                 this.io
                     .to(game.roomId)
                     .emit('game:start', state);
             }
-
-            ack(success({
-                state: state,
-            }));
         } 
         catch (error) {
             ack(failure(error));

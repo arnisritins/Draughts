@@ -1,9 +1,16 @@
 import { Game } from '../../engine/Game.js';
-import { GameStatus } from '../../engine/constants/game.js';
+import { GameStatus, Player } from '../../engine/constants/game.js';
 import { GameErrors } from './constants.js';
 import { store } from './store.js';
 
 export class GameSessionService {
+
+    constructor() {
+        this.playerByRole = {
+            host: Player.WHITE,
+            guest: Player.BLACK,
+        };
+    }
 
     create(hostPlayerId) {
         const id = this.generateId();
@@ -39,7 +46,7 @@ export class GameSessionService {
         }
 
         game.players.guest = playerId;
-        game.instance.start('white');
+        game.instance.start(Player.WHITE);
 
         return { game, startedNow: true };
     }
@@ -53,6 +60,24 @@ export class GameSessionService {
         return game;
     }
 
+    getPlayerRole(game, playerId) {
+        if (playerId === game.players.host) {
+            return 'host';
+        }
+
+        if (playerId === game.players.guest) {
+            return 'guest';
+        }
+
+        return null;
+    }
+
+    getPlayerColor(game, playerId) {
+        const role = this.getPlayerRole(game, playerId);
+
+        return role ? this.playerByRole[role] : null;
+    }
+
     get(id) {
         const game = store.get(id);
 
@@ -64,14 +89,10 @@ export class GameSessionService {
     }
 
     authorize(game, playerId) {
-        const playerMap = {
-            white: 'host',
-            black: 'guest',
-        };
+        const state = game.instance.getState();
+        const playerColor = this.getPlayerColor(game, playerId);
 
-        const currentPlayer = playerMap[game.instance.getState().currentPlayer];
-        
-        if (game.players[currentPlayer] !== playerId) {
+        if (playerColor !== state.currentPlayer) {
             throw new GameSessionError(GameErrors.NOT_AUTHORIZED);
         }
     }
