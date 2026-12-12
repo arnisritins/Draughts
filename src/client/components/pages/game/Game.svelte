@@ -6,7 +6,7 @@
     import Button from '../../controls/Button.svelte';
 
     const PAGE_STATUS = {
-        JOINING: 'joining',
+        LOADING: 'loading',
         WAITING: 'waiting',
         RUNNING: 'running',
         FINISHED: 'finished',
@@ -16,39 +16,21 @@
 	let { id } = $props();
 
     let gameState = $state(null);
-    let status = $state(PAGE_STATUS.JOINING);
+    let status = $state(PAGE_STATUS.LOADING);
     let statusMessage = $state(null);
     let copied = $state(false);
 
     onMount(() => {
         socket.on('game:start', handleStart);
         socket.on('game:state', handleStateChange);
-        socket.on('game:error', handleError);
 
         joinGame();
 
         return () => {
             socket.off('game:start', handleStart);
             socket.off('game:state', handleStateChange);
-            socket.off('game:error', handleError);
         };
     });
-
-    function joinGame() {
-        socket.emit('game:join', id, (res) => {
-            if (!res.ok) {
-                status = PAGE_STATUS.ERROR;
-                return;
-            }
-
-            if (res.state && res.state.status === 'running') {
-                status = PAGE_STATUS.RUNNING;
-                handleStateChange(res.state);
-            } else {
-                status = PAGE_STATUS.WAITING;
-            }
-        });
-    }
 
     function handleStart(state) {
         gameState = state;
@@ -68,13 +50,30 @@
         }
     }
 
-    function handleError(error) {
-        console.log('ERROR:', error);
-        statusMessage = error;
+    function joinGame() {
+        socket.emit('game:join', id, (res) => {
+            if (!res.ok) {
+                status = PAGE_STATUS.ERROR;
+                return;
+            }
+
+            if (res.state && res.state.status === 'running') {
+                status = PAGE_STATUS.RUNNING;
+                handleStateChange(res.state);
+            } else {
+                status = PAGE_STATUS.WAITING;
+            }
+        });
     }
 
     function requestMove(move) {
-        socket.emit('game:move', move);
+        socket.emit('game:move', move, (res) => {
+            console.log(res);
+            if (!res.ok) {
+                statusMessage = res.error.code;
+                return;
+            }
+        });
     }
 
     async function copyUrl() {
@@ -98,7 +97,7 @@
 </script>
 
 <div class="page">
-    {#if status === PAGE_STATUS.JOINING}
+    {#if status === PAGE_STATUS.LOADING}
 
         <section>
             <div class="loader"></div>
@@ -137,7 +136,7 @@
             {#if status === PAGE_STATUS.FINISHED}
                 <Button onclick={playAgain}>Play Again</Button>
             {:else}
-                <Button onclick={offerDraw}>Offer Draw</Button>
+                <Button onclick={offerDraw} disabled="true">Offer Draw</Button>
             {/if}
         </nav>
 

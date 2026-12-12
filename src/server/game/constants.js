@@ -1,0 +1,5 @@
+export const GameErrors = Object.freeze({
+    GAME_NOT_EXIST: 'GAME_NOT_EXIST',
+    GAME_UNAVAILABLE: 'GAME_UNAVAILABLE',
+    NOT_AUTHORIZED: 'NOT_AUTHORIZED',
+});

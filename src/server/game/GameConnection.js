@@ -1,17 +1,11 @@
-import { Game } from '../../engine/Game.js'; 
-import { gameStore } from './game.store.js';
-
-const GameStatus = {
-    WAITING: 'waiting',
-    RUNNING: 'running',
-    FINISHED: 'finished',
-};
+import { success, failure } from './helpers.js';
 
 export class GameConnection {
 
-    constructor(io, socket) {
+    constructor(io, socket, sessionService) {
         this.io = io;
         this.socket = socket;
+        this.sessionService = sessionService;
         
         this.create = this.create.bind(this);
         this.join = this.join.bind(this);
@@ -27,140 +21,79 @@ export class GameConnection {
         this.socket.on('disconnect', () => this.disconnect());
     }
 
-    create(payload, acknowledge) {
+    get playerId() {
+        return this.socket.data.playerId;
+    }
+
+    get gameId() {
+        return this.socket.data.gameId;
+    }
+
+    create(options, ack) {
         try {
-            const playerId = this.socket.data.playerId;
+            const game = this.sessionService
+                .create(this.playerId);
 
-            const game = {
-                id: this.generateId(),
-                status: GameStatus.WAITING,
-                instance: this.createGame(),
-                players: {
-                    white: playerId,
-                    black: null,
-                },
-                createdAt: new Date().toISOString(),
-            };
+            this.bindSocket(game);
 
-            // Store game object
-            gameStore.set(game);
-
-            // Join game room
-            this.socket.data.gameId = game.id;
-            this.socket.join(this.getRoomId(game));
-
-            return acknowledge({
-                ok: true,
-                gameId: game.id,
-            });
-        } catch(err) {
-            return acknowledge({
-                ok: false,
-                error: err.message,
-            });
+            ack(success({
+                id: game.id,
+            }));
+        }
+        catch (error) {
+            ack(failure(error));
         }
     }
 
-    join(gameId, acknowledge) {
+    join(gameId, ack) {
         try {
-            const playerId = this.socket.data.playerId;
-            const game = gameStore.get(gameId);
+            const { game, startedNow } = 
+                this.sessionService.join(gameId, this.playerId);
 
-            if (!game) {
-                throw new Error('GAME_NOT_EXIST');
+            this.bindSocket(game);
+
+            const state = game.instance.getState();
+
+            if (startedNow) {
+                this.io
+                    .to(game.roomId)
+                    .emit('game:start', state);
             }
 
-            const roomId = this.getRoomId(game);
-
-            const isWhite = playerId === game.players.white;
-            const isBlack = playerId === game.players.black;
-            const isParticipant = isWhite || isBlack;
-
-            if (isParticipant) {
-                this.socket.join(roomId);
-                this.socket.data.gameId = game.id;
-
-                return acknowledge({
-                    ok: true,
-                    state: game.instance.getState(),
-                    status: game.status,
-                });
-            }
-
-            if (game.status !== GameStatus.WAITING || game.players.black !== null) {
-                throw new Error('GAME_FULL');
-            }
-
-            game.players.black = playerId;
-            game.status = GameStatus.RUNNING;
-
-            this.socket.join(roomId);
-            this.socket.data.gameId = game.id;
-
-            game.instance.start('white');            
-
-            this.io.to(roomId).emit('game:start', game.instance.getState());
-
-            return acknowledge({
-                ok: true,
-                state: game.instance.getState(),
-            });
-
-        } catch (err) {
-            return acknowledge({
-                ok: false,
-                error: err.message,
-            });
+            ack(success({
+                state: state,
+            }));
+        } 
+        catch (error) {
+            ack(failure(error));
         }
     }
 
-    move(move) {
+    move(move, ack) {
         try {
-            const gameId = this.socket.data.gameId;
-            const playerId = this.socket.data.playerId;
+            const game = this.sessionService
+                .move(this.gameId, this.playerId, move);
 
-            const game = gameStore.get(gameId);
-
-            if (!game) {
-                throw Error('GAME_NOT_AVAILABLE');
-            }
-            
-            const currentPlayerColor = game.instance.getState().currentPlayer;
-            const expectedPlayerId = game.players[currentPlayerColor];
-
-            if (playerId !== expectedPlayerId) {
-                throw new Error('WRONG_TURN');
-            }
-
-            game.instance.move(move.from, move.to);
+            const state = game.instance.getState();
 
             this.io
-                .to(this.getRoomId(game))
-                .emit('game:state', game.instance.getState());
-        } 
-        catch (e) {
-            this.socket.emit('game:error', e.message);
+                .to(game.roomId)
+                .emit('game:state', state);
+        
+            ack(success());
+        }
+        catch (error) {
+            ack(failure(error));
         }
     }
 
     disconnect() {
-
+        console.log("DISCONNECT:", this.socket.data.gameId);
     }
-
-    getRoomId(game) {
-        return `game:${game.id}`;
-    }
-
-    createGame() {
-        const game = new Game({ rules: 'russian' });
-
-        game.setup();
-
-        return game;
-    }
-
-    generateId() {
-        return crypto.randomUUID().toUpperCase();
+    
+    bindSocket(game) {
+        this.socket.data.gameId = game.id;
+        this.socket.join(game.roomId);
     }
 
 }

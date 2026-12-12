@@ -1,5 +1,5 @@
 <script>
-    import { onMount, onDestroy } from 'svelte';
+    import { onMount } from 'svelte';
     import { navigate } from '../../../router.js';
     import { socket } from '../../../socket.js';
     import NavLink from '../../controls/NavLink.svelte';
@@ -34,12 +34,12 @@
 
             creating = false;
 
-            if (timeoutError || !res?.ok || !res.gameId) {
+            if (timeoutError || !res?.ok || !res.id) {
                 hasError = true;
                 return;
             }
 
-            navigate(`/game/${res.gameId}`);
+            navigate(`/game/${res.id}`);
         });
     }
 

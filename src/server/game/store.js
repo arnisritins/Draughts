@@ -12,4 +12,4 @@ class GameStore {
 
 }
 
-export const gameStore = new GameStore();
+export const store = new GameStore();
