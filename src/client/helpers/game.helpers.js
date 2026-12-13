@@ -1,4 +1,3 @@
-
 export function getPlayerId() {
     const STORAGE_KEY = 'player_id';
 

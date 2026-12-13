@@ -1,5 +1,5 @@
 <script>
-    import { navigate } from '../../router.js';
+    import { navigate } from '../../services/router.js';
 
 	let {
         path, 

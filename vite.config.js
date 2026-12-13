@@ -3,8 +3,10 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
     plugins: [svelte()],
+    envPrefix: ['PUBLIC_'],
 
     root: 'src/client',
+    envDir: '../..',
 
     base: '/',
 

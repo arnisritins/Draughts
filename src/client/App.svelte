@@ -1,5 +1,5 @@
 <script>
-    import { route } from './router.js';
+    import { route } from './services/router';
     import Error from './components/pages/Error.svelte';
     
     const CurrentPage = $derived($route?.component);

@@ -1,10 +1,12 @@
 <script>
     import { onMount } from 'svelte';
-    import { navigate } from '../../../router.js';
-    import { socket } from '../../../socket.js';
+    import { navigate } from '../../../services/router.js';
+    import { socket } from '../../../services/socket.js';
+    import { getErrorMessage, getTurnMessage, getResultMessage } from '../../../helpers/game.messages.js';
     import GameBoard from '../../controls/GameBoard.svelte';
     import Button from '../../controls/Button.svelte';
-    import NavLink from '../../controls/NavLink.svelte';
+    import HomeNavLink from '../../controls/HomeNavLink.svelte';
+    import Copy from '@lucide/svelte/icons/copy';
 
     const PAGE_STATUS = {
         LOADING: 'loading',
@@ -19,9 +21,11 @@
 
     let gameState = $state(null);
     let status = $state(PAGE_STATUS.LOADING);
-    let statusMessage = $state(null);
     let copied = $state(false);
     let player = $state(null);
+
+    let statusMessage = $state(null);
+    let errorMessage = $state(null);
 
     onMount(() => {
         socket.on('game:start', handleStart);
@@ -39,9 +43,9 @@
 
     function handleStart(state) {
         gameState = state;
-        status = PAGE_STATUS.RUNNING;
 
-        statusMessage = `${state.currentPlayer} to move`;
+        status = PAGE_STATUS.RUNNING;
+        statusMessage = getTurnMessage(state, player);
     }
 
     function handleStateChange(state) {
@@ -49,10 +53,11 @@
 
         if (state.winner) {
             status = PAGE_STATUS.FINISHED;
-            statusMessage = `${state.winner} wins!`;
-        } else {
-            statusMessage = `${state.currentPlayer} to move`;
-        }
+            statusMessage = getResultMessage(state, player);
+            return;
+        } 
+        
+        statusMessage = getTurnMessage(state, player);
     }
 
     function handleGameEnd() {
@@ -66,21 +71,23 @@
                 return;
             }
 
+            player = res.player;
+
             if (res.state && res.state.status === 'running') {
                 status = PAGE_STATUS.RUNNING;
                 handleStateChange(res.state);
             } else {
                 status = PAGE_STATUS.WAITING;
             }
-
-            player = res.player;
         });
     }
 
     function requestMove(move) {
         socket.emit('game:move', move, (res) => {
+            errorMessage = null;
+
             if (!res.ok) {
-                statusMessage = res.error.code;
+                errorMessage = getErrorMessage(res.error.code);
                 return;
             }
         });
@@ -89,12 +96,10 @@
     async function copyUrl() {
         await navigator.clipboard.writeText(window.location.href);
         copied = true;
-        setTimeout(() => copied = false, 1500);
     }
 
     function leave() {
         socket.emit('game:end', (res) => {
-            console.log(res);
             navigate('/');
         });
     }
@@ -127,17 +132,18 @@
             <Button onclick={leave} variant="secondary">
                 Cancel
             </Button>
-            <Button onclick={copyUrl}>
-                {copied ? 'Copied!' : 'Copy Link'}
+            <Button onclick={copyUrl} class="copy-btn">
+                <Copy size="14" />
+                {copied ? 'Copied' : 'Copy Link'}
             </Button>
         </nav>
 
     {:else if status === PAGE_STATUS.RUNNING || status === PAGE_STATUS.FINISHED}
 
         <section>
-            <div class="game-message">
-                <p>{statusMessage}</p>
-            </div>
+            <header>
+                <p>{errorMessage ?? statusMessage}</p>
+            </header>
             <GameBoard 
                 state={gameState} 
                 player={player} 
@@ -158,12 +164,12 @@
     {:else if status === PAGE_STATUS.ENDED}
 
         <section>
-            <h1>Game End</h1>
+            <h1>Game Ended</h1>
             <p>Your opponent left the game.</p>
         </section>
         
         <nav class="nav horizontal">
-            <NavLink path='/' variant="secondary">Back to Home</NavLink>
+            <HomeNavLink />
         </nav>
 
     {:else if status === PAGE_STATUS.ERROR}
@@ -174,14 +180,8 @@
         </section>
         
         <nav class="nav horizontal">
-            <NavLink path='/' variant="secondary">Back to Home</NavLink>
+            <HomeNavLink />
         </nav>
 
     {/if}
 </div>
-
-<style>
-    .game-message {
-        margin-bottom: 20px;
-    }
-</style>

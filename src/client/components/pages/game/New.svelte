@@ -1,9 +1,9 @@
 <script>
     import { onMount } from 'svelte';
-    import { navigate } from '../../../router.js';
-    import { socket } from '../../../socket.js';
-    import NavLink from '../../controls/NavLink.svelte';
+    import { navigate } from '../../../services/router.js';
+    import { socket } from '../../../services/socket.js';
     import Button from '../../controls/Button.svelte';
+    import HomeNavLink from '../../controls/HomeNavLink.svelte';
 
     let active = false;
     
@@ -60,9 +60,7 @@
             <Button onclick={retry}>
                 Try Again
             </Button>
-            <NavLink path="/" variant="secondary">
-                Back to Home
-            </NavLink>
+            <HomeNavLink />
         </nav>
     {:else}
         <section>

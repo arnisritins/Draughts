@@ -112,6 +112,15 @@ export class Game {
     }
 
     /**
+     * Get current player
+     * 
+     * @returns {string}
+     */
+    getCurrentPlayer() {
+        return this.#currentPlayer;
+    }
+
+    /**
      * Gets the current game state.
      * 
      * @returns {Object}

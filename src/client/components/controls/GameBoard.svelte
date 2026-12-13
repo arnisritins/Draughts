@@ -26,4 +26,4 @@
     });
 </script>
 
-<div class="card" bind:this={element}></div>
+<div bind:this={element}></div>

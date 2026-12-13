@@ -1,60 +1,62 @@
 <script>
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount } from 'svelte';
     import { Game } from '../../../../engine/Game.js';
-    import { HtmlRenderer } from '../../../../renderer/HtmlRenderer.js';
+    import GameBoard from '../../controls/GameBoard.svelte';
+    import { getErrorMessage, getTurnMessage, getResultMessage } from '../../../helpers/game.messages.js';
     import Button from '../../controls/Button.svelte';
-    import NavLink from '../../controls/NavLink.svelte';
+    import HomeNavLink from '../../controls/HomeNavLink.svelte';
 
     let game;
-    let renderer;
+    let gameState = $state(null);
+    let message = $state(null);
 
     onMount(() => {
         game = new Game({
             rules: 'russian',
         });
-        
-        renderer = new HtmlRenderer(document.getElementById('draughts'), game.rules.boardSize);
-        renderer.onMoveRequested = requestMove;
 
         startGame();
-	});
-
-    onDestroy(() => {
-        renderer?.destroy();
 	});
 
     function startGame() {
         game.reset();
         game.start('white');
 
-        render();
+        gameState = game.getState();
+        message = getTurnMessage(gameState);
     }
 
     function requestMove(move) {
         try {
             game.move(move.from, move.to);
-            render();
-        } catch(err) {
-            console.log(`ERROR: ${err.message}`);
-        }
-    }
+            gameState = game.getState();
 
-    function render() {
-        renderer.render(game.getState());
+            if (gameState.winner) {
+                message = getResultMessage(gameState);
+            } else {
+                message = getTurnMessage(gameState);
+            }
+
+        } catch(err) {
+            message = getErrorMessage(err.message);
+        }
     }
 </script>
 
 <div class="page">
     <section>
-        <div id="draughts"></div>
+        <header>
+            <p>{message}</p>
+        </header>
+        {#if gameState}
+            <GameBoard state={gameState} onmove={requestMove} />
+        {/if}
     </section>
     
     <nav class="nav horizontal">
-        <NavLink path='/' variant="secondary">
-            Back to Home
-        </NavLink>
+        <HomeNavLink />
         <Button onclick={startGame}>
-            New Game
+            Reset Game
         </Button>
     </nav>
 </div>
