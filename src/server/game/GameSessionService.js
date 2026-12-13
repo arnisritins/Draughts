@@ -13,17 +13,17 @@ export class GameSessionService {
     }
 
     create(hostPlayerId) {
-        const id = this.generateId();
+        const id = this.#generateId();
 
         const instance = new Game({ rules: 'russian' });
         instance.setup();
 
         const game = {
             id,
-            roomId: `game:${id}`,
+            room: `game:${id}`,
             instance,
             players: {
-                host: hostPlayerId,
+                host: this.#createPlayer(hostPlayerId),
                 guest: null,
             },
             createdAt: new Date().toISOString(),
@@ -37,15 +37,17 @@ export class GameSessionService {
     join(gameId, playerId) {
         const game = this.get(gameId);
         
-        if (this.isParticipant(game, playerId)) {
+        if (this.#isParticipant(game, playerId)) {
             return { game, startedNow: false };
         }
 
-        if (!this.isGuestSlotAvailable(game)) {
+        if (!this.#isGuestSlotAvailable(game)) {
             throw new GameSessionError(GameErrors.GAME_UNAVAILABLE);
         }
 
-        game.players.guest = playerId;
+        game.players.guest = this.#createPlayer(playerId);
+        
+        // Start the game
         game.instance.start(Player.WHITE);
 
         return { game, startedNow: true };
@@ -54,26 +56,34 @@ export class GameSessionService {
     move(gameId, playerId, move) {
         const game = this.get(gameId);
 
-        this.authorize(game, playerId);
+        this.#authorize(game, playerId);
         game.instance.move(move.from, move.to);
 
         return game;
     }
 
-    getPlayerRole(game, playerId) {
-        if (playerId === game.players.host) {
-            return 'host';
+    end(gameId, playerId) {
+        const game = this.get(gameId);
+
+        if (!this.#isParticipant(game, playerId)) {
+            throw new GameSessionError(GameErrors.NOT_AUTHORIZED);
         }
 
-        if (playerId === game.players.guest) {
-            return 'guest';
-        }
+        store.delete(game.id);
 
-        return null;
+        return game;
+    }
+
+    setConnected(gameId, playerId) {
+
+    }
+
+    setDisconnected(gameId, playerId) {
+
     }
 
     getPlayerColor(game, playerId) {
-        const role = this.getPlayerRole(game, playerId);
+        const role = this.#getPlayerRole(game, playerId);
 
         return role ? this.playerByRole[role] : null;
     }
@@ -88,7 +98,25 @@ export class GameSessionService {
         return game;
     }
 
-    authorize(game, playerId) {
+    #createPlayer(id) {
+        return {
+            id: id,
+        };
+    }
+
+    #getPlayerRole(game, playerId) {
+        if (playerId === game.players.host?.id) {
+            return 'host';
+        }
+
+        if (playerId === game.players.guest?.id) {
+            return 'guest';
+        }
+
+        return null;
+    }
+
+    #authorize(game, playerId) {
         const state = game.instance.getState();
         const playerColor = this.getPlayerColor(game, playerId);
 
@@ -97,7 +125,7 @@ export class GameSessionService {
         }
     }
 
-    isGuestSlotAvailable(game) {
+    #isGuestSlotAvailable(game) {
         const state = game.instance.getState();
 
         return (
@@ -106,25 +134,23 @@ export class GameSessionService {
         );
     }
 
-    isParticipant(game, playerId) {
+    #isParticipant(game, playerId) {
         return (
-            playerId === game.players.host || 
-            playerId === game.players.guest
+            playerId === game.players.host?.id || 
+            playerId === game.players.guest?.id
         );
     }
 
-    generateId() {
+    #generateId() {
         return crypto.randomUUID().toUpperCase();
     }
 
 }
 
 export class GameSessionError extends Error {
-
     constructor(code) {
         super(code);
         this.name = 'GameSessionError';
         this.code = code;
     }
-    
 }

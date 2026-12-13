@@ -2,8 +2,8 @@
 	import { onMount, onDestroy } from 'svelte';
     import { Game } from '../../../../engine/Game.js';
     import { HtmlRenderer } from '../../../../renderer/HtmlRenderer.js';
-    import { navigate } from '../../../router.js';
     import Button from '../../controls/Button.svelte';
+    import NavLink from '../../controls/NavLink.svelte';
 
     let game;
     let renderer;
@@ -42,10 +42,6 @@
     function render() {
         renderer.render(game.getState());
     }
-
-    function exit() {
-        navigate('/');
-    }
 </script>
 
 <div class="page">
@@ -54,9 +50,9 @@
     </section>
     
     <nav class="nav horizontal">
-        <Button onclick={exit} variant="secondary">
-            Exit
-        </Button>
+        <NavLink path='/' variant="secondary">
+            Back to Home
+        </NavLink>
         <Button onclick={startGame}>
             New Game
         </Button>

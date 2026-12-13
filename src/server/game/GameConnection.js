@@ -10,6 +10,7 @@ export class GameConnection {
         this.create = this.create.bind(this);
         this.join = this.join.bind(this);
         this.move = this.move.bind(this);
+        this.end = this.end.bind(this);
 
         this.registerHandlers();
     }
@@ -18,6 +19,7 @@ export class GameConnection {
         this.socket.on('game:create', this.create);
         this.socket.on('game:join', this.join);
         this.socket.on('game:move', this.move);
+        this.socket.on('game:end', this.end);
         this.socket.on('disconnect', () => this.disconnect());
     }
 
@@ -52,19 +54,20 @@ export class GameConnection {
 
             this.bindSocket(game);
 
-            const state = game.instance.getState();
+            this.sessionService
+                .setConnected(this.gameId, this.playerId);
 
-            const player = this.sessionService
-                .getPlayerColor(game, this.playerId);
+            const state = game.instance.getState();
+            const player = this.sessionService.getPlayerColor(game, this.playerId);
 
             ack(success({
-                state: state,
-                player: player,
+                state,
+                player,
             }));
 
             if (startedNow) {
                 this.io
-                    .to(game.roomId)
+                    .to(game.room)
                     .emit('game:start', state);
             }
         } 
@@ -81,7 +84,7 @@ export class GameConnection {
             const state = game.instance.getState();
 
             this.io
-                .to(game.roomId)
+                .to(game.room)
                 .emit('game:state', state);
         
             ack(success());
@@ -91,13 +94,37 @@ export class GameConnection {
         }
     }
 
+    end(ack) {
+        try {
+            const game = this.sessionService
+                .end(this.gameId, this.playerId);
+
+            ack(success());
+
+            this.socket
+                .to(game.room)
+                .emit('game:end');
+
+            this.socket.leave(game.room);
+            this.socket.data.gameId = null;
+        }
+        catch (error) {
+            ack(failure(error));
+        }
+    }
+
     disconnect() {
-        console.log("DISCONNECT:", this.socket.data.gameId);
+        if (!this.gameId) {
+            return;
+        }
+
+        this.sessionService
+            .setDisconnected(this.gameId, this.playerId);
     }
     
     bindSocket(game) {
         this.socket.data.gameId = game.id;
-        this.socket.join(game.roomId);
+        this.socket.join(game.room);
     }
 
 }

@@ -4,11 +4,13 @@
     import { socket } from '../../../socket.js';
     import GameBoard from '../../controls/GameBoard.svelte';
     import Button from '../../controls/Button.svelte';
+    import NavLink from '../../controls/NavLink.svelte';
 
     const PAGE_STATUS = {
         LOADING: 'loading',
         WAITING: 'waiting',
         RUNNING: 'running',
+        ENDED: 'ended',
         FINISHED: 'finished',
         ERROR: 'error',
     };
@@ -24,12 +26,14 @@
     onMount(() => {
         socket.on('game:start', handleStart);
         socket.on('game:state', handleStateChange);
+        socket.on('game:end', handleGameEnd);
 
         joinGame();
 
         return () => {
             socket.off('game:start', handleStart);
             socket.off('game:state', handleStateChange);
+            socket.off('game:end', handleGameEnd);
         };
     });
 
@@ -49,6 +53,10 @@
         } else {
             statusMessage = `${state.currentPlayer} to move`;
         }
+    }
+
+    function handleGameEnd() {
+        status = PAGE_STATUS.ENDED;
     }
 
     function joinGame() {
@@ -84,9 +92,11 @@
         setTimeout(() => copied = false, 1500);
     }
 
-    function exit() {
-        // TODO: leave game if started...
-        navigate('/');
+    function leave() {
+        socket.emit('game:end', (res) => {
+            console.log(res);
+            navigate('/');
+        });
     }
 
     function offerDraw() {
@@ -114,7 +124,7 @@
         </section>
 
         <nav class="nav horizontal">
-            <Button onclick={exit} variant="secondary">
+            <Button onclick={leave} variant="secondary">
                 Cancel
             </Button>
             <Button onclick={copyUrl}>
@@ -135,7 +145,7 @@
         </section>
 
         <nav class="nav horizontal">
-            <Button onclick={exit} variant="secondary">
+            <Button onclick={leave} variant="secondary">
                 Leave
             </Button>
             {#if status === PAGE_STATUS.FINISHED}
@@ -145,17 +155,28 @@
             {/if}
         </nav>
 
+    {:else if status === PAGE_STATUS.ENDED}
+
+        <section>
+            <h1>Game End</h1>
+            <p>Your opponent left the game.</p>
+        </section>
+        
+        <nav class="nav horizontal">
+            <NavLink path='/' variant="secondary">Back to Home</NavLink>
+        </nav>
+
     {:else if status === PAGE_STATUS.ERROR}
+
         <section>
             <h1>Game Unavailable</h1>
             <p>Invalid link or game is no longer available.</p>
         </section>
         
         <nav class="nav horizontal">
-            <Button onclick={exit} variant="secondary">
-                Back to Home
-            </Button>
+            <NavLink path='/' variant="secondary">Back to Home</NavLink>
         </nav>
+
     {/if}
 </div>
 
