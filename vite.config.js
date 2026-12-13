@@ -3,11 +3,9 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
     plugins: [svelte()],
-    envPrefix: ['PUBLIC_'],
 
     root: 'src/client',
     envDir: '../..',
-
     base: '/',
 
     build: {
@@ -17,5 +15,11 @@ export default defineConfig({
 
     server: {
         port: 3333,
+        proxy: {
+            '/socket.io': {
+                target: 'http://localhost:3000',
+                ws: true,
+            },
+        },
     },
 });

@@ -8,11 +8,9 @@ import app from './app.js';
 dotenv.config();
 
 const PORT = process.env.PORT || 3000;
-const httpServer = http.createServer(app);
 
-const io = new Server(httpServer, {
-    cors: { origin: process.env.CLIENT_URL },
-});
+const httpServer = http.createServer(app);
+const io = new Server(httpServer);
 
 io.use((socket, next) => {
     socket.data.playerId = socket.handshake.auth?.playerId;

@@ -8,6 +8,7 @@
     "dev:client": "vite",
     "dev:server": "node --watch src/server/server.js",
     "build": "vite build",
+    "start": "node src/server/server.js",
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest --run"
