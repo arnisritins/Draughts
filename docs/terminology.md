@@ -17,22 +17,22 @@
 
 ### Piece Types
 - Man
-- King / Flying King
+- King
 
 
-##  Movements
+## Movements
 
 - Quiet move
+- Flying
 - Capture
 - Multi-capture
 - Promoting to King (crowning)
 
 
-##  Capture Rules
-
-- Mandatory capture
-- Maximum capture
-- Backward capture
+## Rules
+- International
+- Russian
+- English
 
 
 ## End Game

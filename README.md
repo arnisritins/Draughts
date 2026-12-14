@@ -29,3 +29,15 @@ Run tests once:
 ```
 npm run test:run
 ```
+
+## Deployment
+
+Install packages and build client app:
+```
+npm install && npm run build
+```
+
+Start the Node server app:
+```
+npm run start
+```
