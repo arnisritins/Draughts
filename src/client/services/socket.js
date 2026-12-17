@@ -1,9 +1,7 @@
-// import { io } from 'socket.io-client';
-import { getPlayerId } from '../helpers/game.helpers.js';
+const response = await fetch('/session');
 
-export const socket = io({
-    autoConnect: true,
-    auth: {
-        playerId: getPlayerId(),
-    },
-});
+if (!response.ok) {
+    throw new Error('Unable to start player session');
+}
+
+export const socket = io();
