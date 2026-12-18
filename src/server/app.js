@@ -8,6 +8,7 @@ const app = express();
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const clientDirectory = path.resolve(directory, '../../dist');
 
+app.set('trust proxy', 1);
 app.use(sessionMiddleware);
 
 app.get('/status', (req, res) => {

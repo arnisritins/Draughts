@@ -2,9 +2,15 @@ import crypto from 'node:crypto';
 import session from 'express-session';
 import 'dotenv/config';
 
+const sessionSecret = process.env.SESSION_SECRET;
+
+if (!sessionSecret) {
+    throw new Error('SESSION_SECRET environment variable is missing');
+}
+
 export const sessionMiddleware = session({
     name: 'player_session',
-    secret: process.env.SESSION_SECRET,
+    secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
     cookie: {
