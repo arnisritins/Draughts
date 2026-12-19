@@ -17,14 +17,7 @@ app.get('/status', (req, res) => {
 
 app.get('/session', (req, res) => {
     ensurePlayerSession(req);
-    
-    req.session.save((error) => {
-        if (error) {
-            return res.status(500).end();
-        }
-
-        res.status(204).end();
-    });
+    res.status(204).end();
 });
 
 app.use(express.static(clientDirectory));

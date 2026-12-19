@@ -1,6 +1,6 @@
 import { Game } from '../../engine/Game.js';
 import { GameStatus, Player } from '../../engine/constants/game.js';
-import { GameErrors } from './constants.js';
+import { GameErrors } from '../constants.js';
 import { store } from './store.js';
 
 export class GameSessionService {

@@ -4,7 +4,7 @@
     import GameBoard from '../../controls/GameBoard.svelte';
     import { getErrorMessage, getTurnMessage, getResultMessage } from '../../../helpers/game.messages.js';
     import Button from '../../controls/Button.svelte';
-    import HomeNavLink from '../../controls/HomeNavLink.svelte';
+    import NavLink from '../../controls/NavLink.svelte';
 
     let game;
     let gameState = $state(null);
@@ -54,7 +54,9 @@
     </section>
     
     <nav class="nav horizontal">
-        <HomeNavLink />
+        <NavLink path="/" variant="secondary">
+            Exit
+        </NavLink>
         <Button onclick={startGame}>
             Reset Game
         </Button>
