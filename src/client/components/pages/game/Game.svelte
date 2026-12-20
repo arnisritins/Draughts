@@ -32,14 +32,24 @@
         socket.on('game:state', handleStateChange);
         socket.on('game:end', handleGameEnd);
 
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
         joinGame();
 
         return () => {
             socket.off('game:start', handleStart);
             socket.off('game:state', handleStateChange);
             socket.off('game:end', handleGameEnd);
+
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
     });
+
+    function handleVisibilityChange() {
+        if (document.visibilityState === 'visible') {
+            joinGame();
+        }
+    }
 
     function handleStart(state) {
         gameState = state;
